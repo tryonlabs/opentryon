@@ -385,6 +385,7 @@ Oct 2026 batch: ~~`kling-v4`~~ **shipped** (Path A video, 2026 REST API). ~~`nem
 35. **`segment` service** (`segmentation` output_kind, CLI + MCP) — **`next`** (platform; no registry model until row 36).
 36. **`aitryon-parsing-v1`** on `segment` — **`next`** after row 35 (Path A, DashScope).
 37. **`pixelcut-vton`** on `vton` — **`next`** (Path A; verify Pixelcut terms during integrate).
+38. ~~`granite-docling-v2-local` / `granite-docling-v2-vllm`~~ **shipped** (30 Nov 2026, `parse`): IBM Granite Docling V2 500M/2B, DocLang → Markdown/HTML/JSON; Apache-2.0, no hosted API.
 
 Follow-ups for the new services: Studio capability screens for `decide` (question builder + probability bars) and `embed` (upload + similarity), and a vector-store hand-off for `embed` output.
 
