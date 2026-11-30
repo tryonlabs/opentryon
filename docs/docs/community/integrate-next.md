@@ -53,7 +53,7 @@ Use this section to pick **what kind of media** to integrate next. Detail and ve
 | **Embeddings / search** | `embed` | EmbeddingGemma, pplx-embed-v2, gemini-embedding-2, fashion encoders | **pplx-embed-v2-context-9b-preview** when GA | — |
 | **Safety / gating** | `classify` | **tryon-safety-classifier** | — | Nemotron 3.5 content safety (guardrail, not invoke tool) |
 | **Understanding / agents** | `understand`, `decide` | Nemotron Omni/Super VL, Cosmos Reasoner, Gemini/Claude/Qwen/Kimi, DeepSeek, Jev/d1/d3/VideoJev, parse agents | Optional **`nemotron-omni-local`** | Inkling 2 Small; Muse Spark Open; Ling-3.1-flash; Hima ASR (**`transcribe`** service design) |
-| **Document / layout parse** | `parse` | nemotron-parse, lightonocr-3 | — | Nemotron page-table OCR (`watch` for catalogue PDFs) |
+| **Document / layout parse** | `parse` | nemotron-parse, lightonocr-3, **granite-docling-v2** (local + vLLM) | — | Nemotron page-table OCR (`watch` for catalogue PDFs) |
 | **Robot / world actions** | `robot-act` | Dream Labs WAMs (niche; not fashion PDP) | — | NVIDIA VFlash (no weights) |
 
 **Suggested next picks by modality** (after shipped Nov 2026 batch):

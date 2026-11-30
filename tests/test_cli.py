@@ -533,6 +533,71 @@ def check_lightonocr():
     print("✓ parse: lightonocr-3 local + vllm (grounding parser, page ranges, request shape)")
 
 
+def check_granite_docling():
+    from unittest import mock
+
+    from PIL import Image
+
+    from tryon.api.granite import GraniteDoclingV2ServerAdapter
+    from tryon.docling_util import export_doclang, package_docling_pages
+    from tryon.models.granite_docling import GraniteDoclingV2LocalAdapter
+
+    minimal_doclang = "<doc><p x0='1' y0='2' x1='3' y1='4'>Size chart</p></doc>"
+    for argv, cls in (
+        (["parse", "--model", "granite-docling-v2-local", "--image", "tech_pack.pdf", "--pages", "1",
+          "--variant", "500m", "--fine-route", "coarse", "--export-format", "doclang"], "GraniteDoclingV2LocalAdapter"),
+        (["parse", "--model", "granite-docling-v2-vllm", "--image", "page.png", "--served-model", "docling"],
+         "GraniteDoclingV2ServerAdapter"),
+    ):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = cli_main([*argv, "--dry-run"])
+        printed = buf.getvalue()
+        assert code == 0 and cls in printed and ".parse_document(" in printed, printed
+
+    try:
+        GraniteDoclingV2LocalAdapter(variant="8b")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unsupported variant must be rejected")
+
+    local = GraniteDoclingV2LocalAdapter(variant="2b")
+    assert local.model_id == "ibm-granite/granite-docling-v2-2b"
+    try:
+        local.parse_document(Image.new("RGB", (8, 8)), fine_route="fine")
+    except ValueError as exc:
+        assert "500m" in str(exc)
+    else:
+        raise AssertionError("fine_route on 2b must be rejected")
+
+    try:
+        from transformers import AutoModelForImageTextToText  # noqa: F401
+    except ImportError:
+        try:
+            local.parse_document(Image.new("RGB", (8, 8)))
+        except ImportError as exc:
+            assert "transformers>=5.23" in str(exc)
+        else:
+            raise AssertionError("missing transformers must give a clear install hint")
+
+    server = GraniteDoclingV2ServerAdapter(base_url="http://gpu:8000/v1")
+    assert server.model == "ibm-granite/granite-docling-v2-2b"
+    img = Image.new("RGB", (20, 20), "white")
+    with mock.patch.object(server.client.chat.completions, "create",
+                           return_value=mock.Mock(choices=[mock.Mock(message=mock.Mock(content=minimal_doclang))])) as create:
+        out = server.parse_document(img, export_format="doclang")
+    parts = create.call_args.kwargs["messages"][0]["content"]
+    assert parts[1]["text"] == "<doclang>" and parts[0]["type"] == "image_url"
+    assert out["doclang"] == minimal_doclang and out["endpoint"] == "server"
+
+    packed = package_docling_pages("m", "local", "<doclang>", "doclang",
+                                   [{"doclang": minimal_doclang, "markdown": "", "html": "", "json": ""}])
+    assert packed["page_count"] == 1 and packed["markdown"] == ""
+    assert export_doclang(minimal_doclang, "doclang")["doclang"] == minimal_doclang
+    print("✓ parse: granite-docling-v2 local + vllm (dry-run, export, routing guards)")
+
+
 def check_seedream_model_ids():
     from unittest import mock
 
@@ -3364,6 +3429,7 @@ if __name__ == "__main__":
     check_gemini_omni_dry_runs()
     check_new_media_models_dry_runs()
     check_lightonocr()
+    check_granite_docling()
     check_seedream_model_ids()
     check_minimax_h3_image()
     check_decision_models_wave()

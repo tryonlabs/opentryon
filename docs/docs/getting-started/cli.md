@@ -260,6 +260,7 @@ opentryon video-generate --model fal-h3-max-relight --video runway.mp4 --referen
 
 # Decisions: typed, calibrated answers (questions.json: see the Jev docs page for the schema)
 opentryon parse --model lightonocr-3-local --image size_chart.pdf --pages 1-2 --grounding   # local OCR -> markdown + boxes
+opentryon parse --model granite-docling-v2-local --image tech_pack.pdf --pages 1   # DocLang -> markdown (tables/layout)
 opentryon decide --model jev --questions questions.json --state "Red satin evening gown"        # TYPESAFE_API_KEY
 opentryon decide --model d1-3b --questions questions.json --image dress.jpg                     # local GPU
 opentryon decide --model pplx-decider --questions questions.json --image dress.jpg              # PERPLEXITY_API_KEY

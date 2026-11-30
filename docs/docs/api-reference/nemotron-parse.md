@@ -34,4 +34,4 @@ opentryon parse --model nemotron-parse-local --image scan.jpg --tool markdown_bb
 
 Response JSON includes `markdown`, `blocks`, and `raw` tool payload.
 
-Open-weight alternative on the same service: [LightOnOCR-3](../local-models/lightonocr) (`lightonocr-3-local`, `lightonocr-3-vllm`; also reads PDFs).
+Open-weight alternatives on the same service: [Granite Docling V2](../local-models/granite-docling-v2) (layout + tables via DocLang), [LightOnOCR-3](../local-models/lightonocr) (`lightonocr-3-local`, `lightonocr-3-vllm`; also reads PDFs).

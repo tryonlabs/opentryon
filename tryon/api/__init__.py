@@ -68,6 +68,7 @@ _LAZY_ATTRS = {
     "ClefAdapter": ".cloudflare",
     "AutoTrustJevAdapter": ".autotrust",
     "LightOnOCRServerAdapter": ".lighton",
+    "GraniteDoclingV2ServerAdapter": ".granite",
     "SageA15Adapter": ".sage",
     "Inkling2MiniAdapter": ".thinkingmachines",
     "Cosmos3ReasonerAdapter": ".nvidia",
