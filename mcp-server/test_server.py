@@ -252,6 +252,8 @@ async def check_dry_run_calls() -> None:
         ("decide_jev", {"questions": "q.json", "state": "red satin gown", "dry_run": True}, False),
         ("parse_lightonocr_3_vllm", {"image": "page.png", "grounding": True, "dry_run": True}, False),
         ("parse_lightonocr_3_local", {"image": "size_chart.pdf", "pages": "1", "dry_run": True}, True),
+        ("parse_granite_docling_v2_vllm", {"image": "page.png", "export_format": "markdown", "dry_run": True}, False),
+        ("parse_granite_docling_v2_local", {"image": "size_chart.pdf", "pages": "1", "dry_run": True}, True),
         ("decide_pplx_decider", {"questions": "q.json", "state": "x", "web_grounding": True, "dry_run": True}, False),
         ("decide_pplx_decider_local", {"questions": "q.json", "state": "x", "dry_run": True}, False),
         ("decide_clef", {"questions": "q.json", "state": "x", "image": ["a.jpg"], "dry_run": True}, False),

@@ -17,6 +17,8 @@ Available Models:
       (image/video). No first-party hosted API exists for this model.
     - LightOnOCRLocalAdapter: LightOnOCR-3 (0.8B / 4B) open-weight OCR -> markdown + grounded blocks
       (Apache-2.0; `parse` service). No first-party hosted API exists.
+    - GraniteDoclingV2LocalAdapter: IBM Granite Docling V2 (500M / 2B) DocLang -> markdown/HTML/JSON
+      (Apache-2.0; `parse` service). No first-party hosted API exists.
     - DeepSeekOCRAdapter: DeepSeek-OCR open-weight document/image OCR
       ("Contexts Optical Compression"). No first-party hosted API exists.
     - QwenImageLocalAdapter: Qwen-Image-2512 T2I + Qwen-Image-Edit-2511
@@ -87,6 +89,7 @@ from .fashn_vton import FashnVTONLocalAdapter
 from .klein_tryon import Klein4BTryOnAdapter
 from .tryon_safety import TryOnSafetyAdapter
 from .fashion_embed import FashionOpenCLIPAdapter, ZooClawFashionSigLIP2Adapter
+from .granite_docling import GraniteDoclingV2LocalAdapter
 from .fashion_florence import FashionFlorenceAdapter
 from .extract_outfit import ExtractOutfitAdapter
 from .cosmos3 import Cosmos3LocalAdapter
@@ -118,6 +121,7 @@ __all__ = [
     "TryOnSafetyAdapter",
     "FashionOpenCLIPAdapter",
     "ZooClawFashionSigLIP2Adapter",
+    "GraniteDoclingV2LocalAdapter",
     "FashionFlorenceAdapter",
     "ExtractOutfitAdapter",
     "Cosmos3LocalAdapter",

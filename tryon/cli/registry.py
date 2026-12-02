@@ -5551,6 +5551,60 @@ _PARSE = {
                 help="Model name your server exposes (default lightonai/LightOnOCR-3-0.8B)"),
         ],
     ),
+    "granite-docling-v2-local": ModelSpec(
+        id="granite-docling-v2-local",
+        label="Granite Docling V2 (IBM, in-process Transformers)",
+        import_path="tryon.models.granite_docling",
+        class_name="GraniteDoclingV2LocalAdapter",
+        method="parse_document",
+        output_kind="text",
+        extra="local",
+        notes=(
+            "Apache-2.0 DocLang parser (Nov 2026): page image or PDF -> Markdown/HTML/JSON via docling-core. "
+            "Prompt default <doclang> (full layout). --variant 2b (default) or 500m (density router). "
+            "Needs transformers>=5.23, torch, docling-core; large max_new_tokens per page (default 16384). "
+            "Served twin: granite-docling-v2-vllm."
+        ),
+        args=[
+            Arg(("--image", "-i"), "image", required=True, help="Page image or PDF (path or URL)"),
+            Arg(("--prompt",), "prompt", default="<doclang>",
+                help="DocLang task prompt (default <doclang> for full page structure)"),
+            Arg(("--pages",), "pages", help='PDF pages to read, e.g. "1-3,5" (default: all)'),
+            Arg(("--max-tokens",), "max_tokens", type=int, help="Max new tokens per page (default 16384)"),
+            Arg(("--export-format",), "export_format", default="markdown",
+                choices=["markdown", "html", "json", "doclang"], help="Serialize DocLang output"),
+            Arg(("--fine-route",), "fine_route", choices=["auto", "fine", "coarse"],
+                help="500m only: adaptive vision token density (default auto)"),
+            Arg(("--variant",), "variant", target="init", default="2b", choices=["500m", "2b"],
+                help="Granite Docling V2 size"),
+            Arg(("--model-id",), "model_id", target="init", help="HF repo id or local path override"),
+            Arg(("--device",), "device", target="init", help="Device map (default auto)"),
+        ],
+    ),
+    "granite-docling-v2-vllm": ModelSpec(
+        id="granite-docling-v2-vllm",
+        label="Granite Docling V2 (vLLM / OpenAI-compatible server)",
+        import_path="tryon.api.granite",
+        class_name="GraniteDoclingV2ServerAdapter",
+        method="parse_document",
+        output_kind="text",
+        notes=(
+            "Client for ibm-granite/granite-docling-v2-* on YOUR vLLM server (trust-remote-code). "
+            "GRANITE_DOCLING_BASE_URL (default http://127.0.0.1:8000/v1), GRANITE_DOCLING_MODEL. "
+            "Same prompts and export formats as granite-docling-v2-local."
+        ),
+        args=[
+            Arg(("--image", "-i"), "image", required=True, help="Page image or PDF (path or URL)"),
+            Arg(("--prompt",), "prompt", default="<doclang>", help="DocLang task prompt"),
+            Arg(("--pages",), "pages", help='PDF pages to read, e.g. "1-3,5"'),
+            Arg(("--max-tokens",), "max_tokens", type=int, help="Max tokens per page (default 16384)"),
+            Arg(("--export-format",), "export_format", default="markdown",
+                choices=["markdown", "html", "json", "doclang"]),
+            Arg(("--base-url",), "base_url", target="init", help="Server root incl. /v1 (overrides GRANITE_DOCLING_BASE_URL)"),
+            Arg(("--served-model",), "served_model", target="init", call_name="model",
+                help="Model id your server exposes (default ibm-granite/granite-docling-v2-2b)"),
+        ],
+    ),
 }
 
 SERVICES: Dict[str, Dict[str, ModelSpec]] = {
