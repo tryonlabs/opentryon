@@ -180,6 +180,8 @@ def check_named_model_pins_for_wave3_models():
         "use kimi-k3.1-pro-highspeed on the lookbook": "kimi-k3.1-pro",
         "use kimi k3 on the lookbook": "kimi-k3",
         "classify the ticket with perplexity decider": "pplx-decider",
+        "make a magi 2 preview video with dialogue": "magi-2-preview",
+        "sand magi audio video for the lookbook": "magi-2-preview",
         "parse the tech pack with granite docling v2": "granite-docling-v2-local",
         "run granite-docling-v2-vllm on the invoice pdf": "granite-docling-v2-vllm",
         "read this size chart with lightonocr": "lightonocr-3-local",

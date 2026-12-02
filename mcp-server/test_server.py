@@ -185,6 +185,7 @@ async def check_dry_run_calls() -> None:
         ("video_generate_gemini_omni", {"prompt": "runway walk", "resolution": "1080p", "dry_run": True}, False),
         ("video_generate_minimax_h3_local", {"prompt": "runway walk", "dry_run": True}, True),
         ("video_generate_seedance", {"prompt": "runway walk", "dry_run": True}, False),
+        ("video_generate_magi_2_preview", {"prompt": "studio walk", "duration": 5, "dry_run": True}, False),
         ("video_generate_luma_ray_3_2", {"prompt": "dolly shot", "dry_run": True}, False),
         ("video_generate_kling_v3", {"prompt": "fashion pan", "dry_run": True}, False),
         ("video_generate_kling_v3_omni", {"prompt": "lookbook", "dry_run": True}, False),

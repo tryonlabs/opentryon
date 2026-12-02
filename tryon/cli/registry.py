@@ -3454,6 +3454,45 @@ _VIDEO_GENERATE = {
                 ]),
         ],
     ),
+    "magi-2-preview": ModelSpec(
+        id="magi-2-preview",
+        label="Sand AI Magi-2 Preview (hosted audio-video)",
+        import_path="tryon.api.sandai",
+        class_name="Magi2PreviewAdapter",
+        method="generate_text_to_video",
+        output_kind="video_bytes",
+        alt_method_on_image="generate_image_to_video",
+        alt_image_dest="image",
+        env_hint="SAND_API_KEY",
+        notes=(
+            "First-party Sand.ai API (model magi-2): 1080p T2V/I2V, 4–30s, native audio. "
+            "Open MAGI-2 Preview weights (sand-ai/MAGI-2-preview) need 8× Hopper GPUs — "
+            "not registered locally. https://platform.sand.ai/docs/create-generation/"
+        ),
+        args=[
+            Arg(("--prompt", "-p"), "prompt", required=True, help="Scene + optional audio guidance (max 15k chars)"),
+            Arg(("--image",), "image", help="Reference still for image-to-video (uploaded via POST /v1/assets)", alt_only=True),
+            Arg(("--duration",), "duration", type=int, default=5, help="Clip length 4–30 seconds"),
+            Arg(
+                ("--aspect-ratio",),
+                "aspect_ratio",
+                default="16:9",
+                choices=["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+            ),
+            Arg(("--resolution",), "resolution", default="1080p", choices=["1080p"]),
+            Arg(("--no-audio",), "generate_audio", action="store_false", default=True, help="Silent video only"),
+            Arg(("--enhance-prompt",), "enhance_prompt", action="store_true", help="Enable Sand prompt enhancement (PE)"),
+            Arg(("--seed",), "seed", type=int, help="0..4294967295, or omit for random (-1 on API)"),
+            Arg(
+                ("--model-version",),
+                "model_version",
+                target="init",
+                call_name="model",
+                default="magi-2",
+                choices=["magi-2", "magi-2-preview"],
+            ),
+        ],
+    ),
     "luma-ray-3.2": ModelSpec(
         id="luma-ray-3.2",
         label="Luma Ray 3.2 (Agents API)",

@@ -533,6 +533,55 @@ def check_lightonocr():
     print("✓ parse: lightonocr-3 local + vllm (grounding parser, page ranges, request shape)")
 
 
+def check_magi_2_preview():
+    from unittest import mock
+
+    from tryon.api.sandai import Magi2PreviewAdapter
+
+    adapter = Magi2PreviewAdapter(api_key="test-key")
+    assert adapter.model == "magi-2"
+    adapter_alias = Magi2PreviewAdapter(api_key="test-key", model="magi-2-preview")
+    assert adapter_alias.model == "magi-2"
+
+    try:
+        Magi2PreviewAdapter()
+    except ValueError as exc:
+        assert "SAND_API_KEY" in str(exc)
+    else:
+        raise AssertionError("missing SAND_API_KEY must be rejected")
+
+    try:
+        adapter.generate_text_to_video("", duration=3)
+    except ValueError as exc:
+        assert "duration" in str(exc)
+    else:
+        raise AssertionError("duration below 4 must be rejected")
+
+    with mock.patch.object(adapter, "_create", return_value="99") as create, mock.patch.object(
+        adapter, "_poll", return_value="https://cdn.example/v.mp4"
+    ), mock.patch.object(adapter, "_download", return_value=b"mp4bytes"):
+        out = adapter.generate_text_to_video(
+            "A model walks the runway", duration=6, aspect_ratio="9:16", enhance_prompt=True
+        )
+    payload = create.call_args.args[0]
+    assert payload["model"] == "magi-2" and payload["duration"] == 6
+    assert payload["aspectRatio"] == "9:16" and payload["generateAudio"] is True
+    assert payload["enhancePrompt"] is True and payload["parts"][0]["text"].startswith("A model")
+    assert out == b"mp4bytes"
+
+    with mock.patch.object(adapter, "_upload_image", return_value="101"), mock.patch.object(
+        adapter, "_create", return_value="100"
+    ) as create, mock.patch.object(adapter, "_poll", return_value="https://cdn.example/v2.mp4"), mock.patch.object(
+        adapter, "_download", return_value=b"x"
+    ):
+        adapter.generate_image_to_video("frame.png", prompt="subtle camera move", duration=10, generate_audio=False)
+    parts = create.call_args.args[0]["parts"]
+    assert parts[1] == {"type": "reference_image", "image": {"assetId": "101"}}
+    assert create.call_args.args[0]["generateAudio"] is False
+
+    print("✓ video-generate: magi-2-preview Sand API (payload, I2V asset, validation)")
+
+
 def check_granite_docling():
     from unittest import mock
 
@@ -3267,6 +3316,12 @@ def check_new_media_models_dry_runs():
         (["video-generate", "--model", "seedance", "--prompt", "animate",
           "--image", "data/model-1.jpg"],
          "SeedanceAdapter", "generate_image_to_video"),
+        (["video-generate", "--model", "magi-2-preview", "--prompt", "runway with ambient music",
+          "--duration", "8", "--no-audio"],
+         "Magi2PreviewAdapter", "generate_text_to_video"),
+        (["video-generate", "--model", "magi-2-preview", "--prompt", "animate look",
+          "--image", "data/model-1.jpg", "--enhance-prompt"],
+         "Magi2PreviewAdapter", "generate_image_to_video"),
         (["video-generate", "--model", "luma-ray-3.2", "--prompt", "dolly through atelier"],
          "LumaRay32Adapter", "generate_text_to_video"),
         (["video-generate", "--model", "kling-v3", "--prompt", "slow pan fashion"],
@@ -3430,6 +3485,7 @@ if __name__ == "__main__":
     check_new_media_models_dry_runs()
     check_lightonocr()
     check_granite_docling()
+    check_magi_2_preview()
     check_seedream_model_ids()
     check_minimax_h3_image()
     check_decision_models_wave()

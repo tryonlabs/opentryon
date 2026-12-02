@@ -77,6 +77,7 @@ const sidebars: SidebarsConfig = {
         'api-reference/sora-video',
         'api-reference/gemini-omni',
         'api-reference/seedance-seedream',
+        'api-reference/magi-2-preview',
         'api-reference/kling-video',
         'api-reference/nemotron-3-5-embed',
         'api-reference/nemotron-parse',
