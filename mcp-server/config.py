@@ -137,6 +137,14 @@ _PROVIDER_CATALOG: Tuple[Tuple[str, str, str, Tuple[str, ...], str], ...] = (
         "META_MODEL_API_KEY / MUSE_API_KEY also work. Muse Video has no API yet.",
     ),
     (
+        "sandai",
+        "Sand.ai Magi-2",
+        "https://platform.sand.ai/docs/get-started/",
+        ("SAND_API_KEY",),
+        "Hosted 1080p audio-video (video-generate --model magi-2-preview). "
+        "Open MAGI-2 Preview weights are not registered locally.",
+    ),
+    (
         "minimax",
         "MiniMax (Hailuo 2.3 / H3 / H3 Max)",
         "https://platform.minimax.io/user-center/basic-information/interface-key",

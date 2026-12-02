@@ -69,6 +69,7 @@ _LAZY_ATTRS = {
     "AutoTrustJevAdapter": ".autotrust",
     "LightOnOCRServerAdapter": ".lighton",
     "GraniteDoclingV2ServerAdapter": ".granite",
+    "Magi2PreviewAdapter": ".sandai",
     "SageA15Adapter": ".sage",
     "Inkling2MiniAdapter": ".thinkingmachines",
     "Cosmos3ReasonerAdapter": ".nvidia",

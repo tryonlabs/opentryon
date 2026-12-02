@@ -287,6 +287,7 @@ Local Diffusers twin: `generate_qwen_image_local`, `edit_qwen_image_local`,
 | `video_generate_luma_video` | Luma Dream Machine (Ray 2) | `LUMA_AI_API_KEY` |
 | `video_generate_luma_ray_3_2` | Luma Ray 3.2 (Agents API) | `LUMA_AGENTS_API_KEY` / `LUMA_AI_API_KEY` |
 | `video_generate_seedance` | ByteDance Seedance 2.5 | `ARK_API_KEY` |
+| `video_generate_magi_2_preview` | Sand.ai Magi-2 audio-video | `SAND_API_KEY` |
 | `video_generate_kling_v3` | Kling 3.0 | `KLING_AI_API_KEY` / `KLING_AI_SECRET_KEY` |
 | `video_generate_kling_v3_omni` | Kling 3.0 Omni | `KLING_AI_API_KEY` / `KLING_AI_SECRET_KEY` |
 | `video_generate_kling_v2_5_turbo` | Kling 2.5 Turbo | `KLING_AI_API_KEY` / `KLING_AI_SECRET_KEY` |

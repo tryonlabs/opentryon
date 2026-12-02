@@ -660,6 +660,7 @@ Also available via the CLI/MCP registry:
 | Adapter | CLI model | Docs |
 |---|---|---|
 | `SeedanceAdapter` | `seedance` | [Seedance & Seedream](seedance-seedream) |
+| `Magi2PreviewAdapter` | `magi-2-preview` | [Magi-2 Preview](magi-2-preview) |
 | `LumaRay32Adapter` | `luma-ray-3.2` | [Luma Ray 3.2](luma-ray) |
 | `KlingVideoAdapter` | `kling-v3` / `kling-v3-omni` / `kling-v2-5-turbo` | [Kling Video](kling-video) |
 | `GrokImagineVideoAdapter` | `grok-imagine-video` | [Grok Imagine](grok-imagine) |

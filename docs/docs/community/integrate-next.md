@@ -39,7 +39,7 @@ Use this section to pick **what kind of media** to integrate next. Detail and ve
 |---|---|---|---|---|
 | **Image generate** | `generate` | FLUX family, Nano Banana, Seedream, Qwen-Image, Hy4, Recraft, SANA-Sprint, **MiniMax H3-Image** (`minimax-h3-image`, local twin) | **Seedream 5.5** — wait for BytePlus ModelArk id | Hy Image 3.5 Preview (TokenHub); Janus-Pro-7B; FLUX Klein NIM wrappers (we already have first-party FLUX) |
 | **Image edit** | `edit` | Same vendors + catalogue tools (FASHN edit, Qwen edit, H3-Image edits) | Same **Seedream 5.5** / Hy Image when APIs land | Inpaint-only research LoRAs on non-commercial bases |
-| **Video generate** | `video-generate` | Veo, Kling, Wan, Hailuo, Cosmos 3, MiniMax H3, Runway, FASHN I2V, Laguna, P-Video-2-Pro, Fal H3 relight | Optional: **Cosmos Predict 2.5**, **cosmos3-super** if a workflow needs them | **Muse Video** / video stacks blocked on Meta release; **CatV2TON** (video VTON, NC licence) |
+| **Video generate** | `video-generate` | Veo, Kling, Wan, Hailuo, Cosmos 3, MiniMax H3, **magi-2-preview** (Sand audio-video), Runway, FASHN I2V, Laguna, P-Video-2-Pro, Fal H3 relight, Seedance | Optional: **Cosmos Predict 2.5**, **cosmos3-super** if a workflow needs them | **Muse Video** / video stacks blocked on Meta release; **CatV2TON** (video VTON, NC licence); local **MAGI-2 Preview** weights (8× Hopper) |
 | **Audio / lip-sync** | `audio-to-video`, `tts` | Eleven v4, Gemini Flash TTS, Fal H3 Max lip-sync | — | **`music-generate`** + Lyria 3.5 (new service); local TTS (Tencent AuK, Voxtral, Breeze 2) |
 | **Virtual try-on** | `vton` | `google-vton`, OutfitAnyone+, Photoroom, FASHN, P-Image, `leffa`, `catvton`, `fashn-vton-1.5`, `klein-4b-tryon`, composition (`nano-banana-2-lite`, `qwen-image`, `muse-image`) | **`pixelcut-vton`** (Path A; [Wave 2 row](#path-a--dedicated-vton-apis-to-add)) | **IDM-VTON**, **FitDiT**, **OmniTry** (accessories), **Garments2Look**, Mobile-VTON — licence or API gaps (see [blocked table](#watch-licence-or-maturity-blockers)) |
 | **Catalogue / on-model (not VTON)** | `generate`, `edit`, `bg-remove` | FASHN product-to-model, model-create/swap, reframe; Photoroom virtual model | — | Claid / Uwear / Lalaland (vendor-only evidence) |
@@ -386,6 +386,7 @@ Oct 2026 batch: ~~`kling-v4`~~ **shipped** (Path A video, 2026 REST API). ~~`nem
 36. **`aitryon-parsing-v1`** on `segment` — **`next`** after row 35 (Path A, DashScope).
 37. **`pixelcut-vton`** on `vton` — **`next`** (Path A; verify Pixelcut terms during integrate).
 38. ~~`granite-docling-v2-local` / `granite-docling-v2-vllm`~~ **shipped** (30 Nov 2026, `parse`): IBM Granite Docling V2 500M/2B, DocLang → Markdown/HTML/JSON; Apache-2.0, no hosted API.
+39. ~~`magi-2-preview`~~ **shipped** (2 Dec 2026, `video-generate`): Sand.ai Magi-2 hosted audio-video API (`SAND_API_KEY`); open MAGI-2 Preview checkpoint not registered locally.
 
 Follow-ups for the new services: Studio capability screens for `decide` (question builder + probability bars) and `embed` (upload + similarity), and a vector-store hand-off for `embed` output.
 
