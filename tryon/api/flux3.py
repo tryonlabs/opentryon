@@ -1,8 +1,9 @@
 import base64
 import io
+import json
 import os
 import time
-from typing import List, Optional, Union
+from typing import Any, List, Optional, Union
 
 import requests
 from PIL import Image
@@ -285,6 +286,192 @@ class Flux3ImageAdapter:
             resolution=resolution,
             safety_tolerance=safety_tolerance,
             grounding=grounding,
+            **kwargs,
+        )
+
+
+class Flux31ImageAdapter(Flux3ImageAdapter):
+    """
+    Adapter for Black Forest Labs FLUX 3.1 Image API.
+
+    GA successor to FLUX 3 Image: ``mode`` (quality/fast), megapixel resolution
+    tiers up to 16MP, string ``grounding`` (off/auto/force), masks, and structured
+    ``bounding_boxes``.
+
+    Reference: https://docs.bfl.ml/flux_3_1/flux31_image_overview
+    API endpoint: POST https://api.bfl.ai/v1/flux-3.1-image
+    """
+
+    ENDPOINT_PATH = "/v1/flux-3.1-image"
+    API_PRODUCT = "FLUX 3.1 Image"
+    SAFETY_TOLERANCE_MAX = 7
+
+    @staticmethod
+    def _coerce_grounding(grounding: Union[bool, str]) -> str:
+        if isinstance(grounding, bool):
+            return "auto" if grounding else "off"
+        if grounding is None:
+            return "off"
+        val = str(grounding).strip().lower()
+        if val not in {"off", "auto", "force"}:
+            raise ValueError("grounding must be 'off', 'auto', or 'force'")
+        return val
+
+    @staticmethod
+    def _prepare_bounding_boxes(raw: Any) -> Optional[List[dict]]:
+        if raw is None:
+            return None
+        if isinstance(raw, list):
+            return raw
+        if isinstance(raw, str):
+            stripped = raw.strip()
+            if not stripped:
+                return None
+            if os.path.isfile(stripped):
+                with open(stripped, encoding="utf-8") as box_file:
+                    return json.load(box_file)
+            return json.loads(stripped)
+        raise ValueError("bounding_boxes must be a JSON array or path to a JSON file")
+
+    def _run(
+        self,
+        prompt: str,
+        *,
+        images: Optional[Union[str, List[Union[str, io.BytesIO, Image.Image]]]] = None,
+        aspect_ratio: str = "auto",
+        resolution: str = "auto",
+        safety_tolerance: int = 2,
+        grounding: Union[bool, str] = "off",
+        mode: str = "quality",
+        mask: Optional[Union[str, io.BytesIO, Image.Image]] = None,
+        bounding_boxes: Any = None,
+        width: Optional[int] = None,
+        height: Optional[int] = None,
+        output_format: str = "jpeg",
+        **kwargs,
+    ) -> List[Image.Image]:
+        if safety_tolerance < 0 or safety_tolerance > self.SAFETY_TOLERANCE_MAX:
+            raise ValueError(
+                f"safety_tolerance must be between 0 and {self.SAFETY_TOLERANCE_MAX}"
+            )
+        if mode not in {"quality", "fast"}:
+            raise ValueError("mode must be 'quality' or 'fast'")
+        if output_format not in {"jpeg", "png"}:
+            raise ValueError("output_format must be 'jpeg' or 'png'")
+
+        payload = {
+            "prompt": prompt,
+            "aspect_ratio": aspect_ratio,
+            "resolution": resolution,
+            "safety_tolerance": safety_tolerance,
+            "grounding": self._coerce_grounding(grounding),
+            "mode": mode,
+            "output_format": output_format,
+        }
+        images_field = self._images_payload(images)
+        if images_field is not None:
+            payload["images"] = images_field
+        if mask is not None:
+            payload["mask"] = self._prepare_image_input(mask)
+        boxes = self._prepare_bounding_boxes(bounding_boxes)
+        if boxes is not None:
+            payload["bounding_boxes"] = boxes
+        if width is not None:
+            payload["width"] = width
+        if height is not None:
+            payload["height"] = height
+        payload.update({k: v for k, v in kwargs.items() if v is not None})
+
+        try:
+            response = requests.post(
+                self.endpoint,
+                headers=self.headers,
+                json=payload,
+                timeout=120,
+            )
+            response.raise_for_status()
+            response_data = response.json()
+        except requests.exceptions.HTTPError as e:
+            error_msg = f"HTTP {e.response.status_code}"
+            try:
+                error_data = e.response.json()
+                error_msg = error_data.get("detail", str(error_data))
+            except Exception:
+                error_msg = e.response.text or str(e)
+            raise ValueError(
+                f"BFL {self.API_PRODUCT} API HTTP error ({e.response.status_code}): {error_msg}"
+            )
+        except requests.exceptions.RequestException as e:
+            raise ValueError(f"Failed to connect to BFL {self.API_PRODUCT} API: {str(e)}")
+
+        if "polling_url" in response_data:
+            task_id = response_data.get("id", "unknown")
+            response_data = self._poll_task(task_id, response_data["polling_url"])
+
+        sample = self._extract_sample(response_data)
+        return [self._decode_sample(sample)]
+
+    def generate_text_to_image(
+        self,
+        prompt: str,
+        aspect_ratio: str = "auto",
+        resolution: str = "auto",
+        safety_tolerance: int = 2,
+        grounding: Union[bool, str] = "off",
+        mode: str = "quality",
+        bounding_boxes: Any = None,
+        width: Optional[int] = None,
+        height: Optional[int] = None,
+        output_format: str = "jpeg",
+        **kwargs,
+    ) -> List[Image.Image]:
+        return self._run(
+            prompt,
+            aspect_ratio=aspect_ratio,
+            resolution=resolution,
+            safety_tolerance=safety_tolerance,
+            grounding=grounding,
+            mode=mode,
+            bounding_boxes=bounding_boxes,
+            width=width,
+            height=height,
+            output_format=output_format,
+            **kwargs,
+        )
+
+    def generate_image_edit(
+        self,
+        prompt: str,
+        input_image: Union[str, io.BytesIO, Image.Image],
+        reference_images: Optional[List[Union[str, io.BytesIO, Image.Image]]] = None,
+        aspect_ratio: str = "auto",
+        resolution: str = "auto",
+        safety_tolerance: int = 2,
+        grounding: Union[bool, str] = "off",
+        mode: str = "quality",
+        mask: Optional[Union[str, io.BytesIO, Image.Image]] = None,
+        bounding_boxes: Any = None,
+        width: Optional[int] = None,
+        height: Optional[int] = None,
+        output_format: str = "jpeg",
+        **kwargs,
+    ) -> List[Image.Image]:
+        images: List[Union[str, io.BytesIO, Image.Image]] = [input_image]
+        if reference_images:
+            images.extend(reference_images)
+        return self._run(
+            prompt,
+            images=images,
+            aspect_ratio=aspect_ratio,
+            resolution=resolution,
+            safety_tolerance=safety_tolerance,
+            grounding=grounding,
+            mode=mode,
+            mask=mask,
+            bounding_boxes=bounding_boxes,
+            width=width,
+            height=height,
+            output_format=output_format,
             **kwargs,
         )
 

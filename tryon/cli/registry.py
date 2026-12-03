@@ -1273,6 +1273,112 @@ def _flux3_image_args(*, for_edit: bool) -> List[Arg]:
     return args
 
 
+def _flux31_image_args(*, for_edit: bool) -> List[Arg]:
+    aspect_choices = [
+        "auto",
+        "match_first_image",
+        "21:9",
+        "2:1",
+        "16:9",
+        "3:2",
+        "7:5",
+        "4:3",
+        "5:4",
+        "1:1",
+        "4:5",
+        "3:4",
+        "5:7",
+        "2:3",
+        "9:16",
+        "1:2",
+        "9:21",
+    ]
+    resolution_choices = [
+        "auto",
+        "match_first_image",
+        "1MP",
+        "2MP",
+        "4MP",
+        "8MP",
+        "12MP",
+        "16MP",
+        "1k",
+        "2k",
+        "4k",
+        "hd",
+        "fhd",
+        "qhd",
+        "uhd",
+    ]
+    args: List[Arg] = []
+    if for_edit:
+        args.append(
+            _img(("--image", "-i"), "input_image", "Primary reference image (path or URL)", required=True)
+        )
+        args.append(
+            Arg(
+                ("--reference-images",),
+                "reference_images",
+                nargs="+",
+                help="Additional reference images (up to 9 more; 10 total with --image)",
+            )
+        )
+        args.append(
+            _img(
+                ("--mask",),
+                "mask",
+                "Optional black-and-white mask for local edits (white = editable)",
+            )
+        )
+    args.extend(
+        [
+            Arg(("--prompt", "-p"), "prompt", required=True, help="Text prompt"),
+            Arg(("--aspect-ratio",), "aspect_ratio", default="auto", choices=aspect_choices),
+            Arg(
+                ("--resolution",),
+                "resolution",
+                default="auto",
+                choices=resolution_choices,
+            ),
+            Arg(
+                ("--safety-tolerance",),
+                "safety_tolerance",
+                type=int,
+                default=2,
+                choices=list(range(8)),
+            ),
+            Arg(
+                ("--grounding",),
+                "grounding",
+                default="off",
+                choices=["off", "auto", "force"],
+                help="Web/image lookup grounding (default off)",
+            ),
+            Arg(
+                ("--generation-mode",),
+                "mode",
+                default="quality",
+                choices=["quality", "fast"],
+                help="Quality vs speed trade-off (not --mode: abbreviates to --model)",
+            ),
+            Arg(("--width",), "width", type=int, help="Exact output width (with --height)"),
+            Arg(("--height",), "height", type=int, help="Exact output height (with --width)"),
+            Arg(
+                ("--output-format",),
+                "output_format",
+                default="jpeg",
+                choices=["jpeg", "png"],
+            ),
+            Arg(
+                ("--bounding-boxes",),
+                "bounding_boxes",
+                help="JSON array or path to a JSON file of layout/edit boxes (max 32)",
+            ),
+        ]
+    )
+    return args
+
+
 def _flux3_image_klein_args(*, for_edit: bool) -> List[Arg]:
     args = _flux3_image_args(for_edit=for_edit)
     args = [a for a in args if a.dest != "grounding"]
@@ -1503,6 +1609,20 @@ _GENERATE = {
         env_hint="BFL_API_KEY",
         notes="BFL unified generate/edit endpoint; resolution tiers up to 4k; optional grounding.",
         args=_flux3_image_args(for_edit=False),
+    ),
+    "flux3-1-image": ModelSpec(
+        id="flux3-1-image",
+        label="FLUX 3.1 Image",
+        import_path="tryon.api.flux3",
+        class_name="Flux31ImageAdapter",
+        method="generate_text_to_image",
+        output_kind="images",
+        env_hint="BFL_API_KEY",
+        notes=(
+            "FLUX 3.1 GA on POST /v1/flux-3.1-image — quality/fast mode, up to 16MP, masks, "
+            "bounding_boxes; grounding off|auto|force."
+        ),
+        args=_flux31_image_args(for_edit=False),
     ),
     "flux3-image-klein": ModelSpec(
         id="flux3-image-klein",
@@ -1965,6 +2085,17 @@ _EDIT = {
         env_hint="BFL_API_KEY",
         notes="Same BFL endpoint as generate; describe edits and optional layout boxes in the prompt.",
         args=_flux3_image_args(for_edit=True),
+    ),
+    "flux3-1-image": ModelSpec(
+        id="flux3-1-image",
+        label="FLUX 3.1 Image",
+        import_path="tryon.api.flux3",
+        class_name="Flux31ImageAdapter",
+        method="generate_image_edit",
+        output_kind="images",
+        env_hint="BFL_API_KEY",
+        notes="Same 3.1 endpoint as generate; --mask and structured --bounding-boxes for layout edits.",
+        args=_flux31_image_args(for_edit=True),
     ),
     "flux3-image-klein": ModelSpec(
         id="flux3-image-klein",

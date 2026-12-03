@@ -40,6 +40,7 @@ _LAZY_ATTRS = {
     "Flux2ProAdapter": ".flux2",
     "Flux2FlexAdapter": ".flux2",
     "Flux3ImageAdapter": ".flux3",
+    "Flux31ImageAdapter": ".flux3",
     "CladBodyApiAdapter": ".clad",
     "D3ApiAdapter": ".vllm_sr",
     "Dream1Adapter": ".dream_labs",
