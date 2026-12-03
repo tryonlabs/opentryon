@@ -660,6 +660,53 @@ _VTON = {
                 help="DashScope /api/v1 host (default: China Beijing)"),
         ],
     ),
+    "pixelcut-vton": ModelSpec(
+        id="pixelcut-vton",
+        label="Pixelcut Virtual Try-On (beta)",
+        import_path="tryon.api.vton.pixelcut",
+        class_name="PixelcutVTONAdapter",
+        method="generate_and_decode",
+        output_kind="images",
+        env_hint="PIXELCUT_API_KEY",
+        notes=(
+            "Pixelcut developer POST /v1/try-on (~$0.10/image). URL JSON or "
+            "multipart file upload. Beta endpoint. No vendor open weights — "
+            "local VTON: leffa (MIT) or catvton (NC)."
+        ),
+        args=[
+            _img(("--person-image", "--model-image"), "person",
+                 "Shopper photo (path, URL, or file upload via multipart)", required=True),
+            _img(("--garment-image", "--cloth-image", "--product-image"), "garment",
+                 "Garment / product image (path, URL, or file)", required=True),
+            Arg(
+                ("--garment-mode",),
+                "garment_mode",
+                default="auto",
+                choices=["auto", "full", "upper", "lower"],
+                help="Garment placement hint (deprecated upstream; auto-detect preferred)",
+            ),
+            Arg(
+                ("--no-preprocess-garment",),
+                "preprocess_garment",
+                action="store_false",
+                default=True,
+                help="Skip garment background preprocessing (default: on)",
+            ),
+            Arg(
+                ("--remove-background",),
+                "remove_background",
+                action="store_true",
+                help="Remove background from the try-on result",
+            ),
+            Arg(
+                ("--async-job",),
+                "wait_for_result",
+                action="store_false",
+                default=True,
+                help="Return via job polling instead of blocking until complete",
+            ),
+        ],
+    ),
     "photoroom-vton": ModelSpec(
         id="photoroom-vton",
         label="Photoroom Virtual Try-On",

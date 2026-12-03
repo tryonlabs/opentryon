@@ -249,6 +249,21 @@ See [OutfitAnyone-Plus](outfitanyone-plus) for auth, CLI, and MCP.
 
 ---
 
+### `PixelcutVTONAdapter`
+
+[Pixelcut Try-On](https://www.pixelcut.ai/docs/api-reference/try-on) — `POST /v1/try-on` (beta). Person + garment via JSON URLs or multipart file upload.
+
+```python
+from tryon.api import PixelcutVTONAdapter
+
+adapter = PixelcutVTONAdapter()  # PIXELCUT_API_KEY
+images = adapter.generate_and_decode(person="model.jpg", garment="top.png")
+```
+
+Registry id: `pixelcut-vton`. No Pixelcut local weights — see [Leffa](../local-models/leffa) / [CatVTON](../local-models/catvton). Docs: [Pixelcut VTON](pixelcut-vton).
+
+---
+
 ### `PhotoroomVTONAdapter`
 
 Photoroom Image Editing API — shopper Virtual Try-On and catalog Virtual Model (`POST /v2/edit`).

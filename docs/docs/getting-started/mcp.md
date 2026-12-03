@@ -276,6 +276,7 @@ Image Editing API Plus. Same `PHOTOROOM_API_KEY`. Prefix with `sandbox_` for wat
 
 | MCP tool | Backend | Needs |
 |---|---|---|
+| `vton_pixelcut_vton` | Shopper try-on (`POST /v1/try-on`, beta) | `PIXELCUT_API_KEY` |
 | `vton_photoroom_vton` | Shopper try-on (`virtualModel.model.custom`) | `PHOTOROOM_API_KEY` |
 | `vton_photoroom_virtual_model` | Catalog on-model (preset or custom) | `PHOTOROOM_API_KEY` |
 
