@@ -61,6 +61,7 @@ const sidebars: SidebarsConfig = {
         'api-reference/google-vton',
         'api-reference/outfitanyone-plus',
         'api-reference/photoroom',
+        'api-reference/pixelcut-vton',
         'api-reference/nova-canvas',
         'api-reference/segmind',
         'api-reference/pruna',

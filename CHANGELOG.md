@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `vton`: **`pixelcut-vton`** — Pixelcut developer virtual try-on API (`tryon.api.vton.pixelcut.PixelcutVTONAdapter`, `PIXELCUT_API_KEY`, beta `POST /v1/try-on`). Supports URL JSON and multipart local uploads; optional async job polling. No vendor open weights (local VTON remains `leffa` / `catvton`). Docs: `api-reference/pixelcut-vton.md`.
 - `generate` / `edit`: **`flux3-1-image`** — Black Forest Labs FLUX 3.1 Image (`tryon.api.flux3.Flux31ImageAdapter`, `BFL_API_KEY`). `POST /v1/flux-3.1-image` with quality/fast mode, megapixel tiers to 16MP, masks, structured bounding boxes, and grounding off/auto/force. Docs: `api-reference/flux3-1-image.md`.
 - `video-generate`: **`magi-2-preview`** — Sand.ai Magi-2 hosted audio-video API (`tryon.api.sandai.Magi2PreviewAdapter`, `SAND_API_KEY`). 1080p T2V/I2V, 4–30s, native audio; asset upload for I2V. Docs: `api-reference/magi-2-preview.md`. Open MAGI-2 Preview weights are not registered (8× Hopper).
 - `generate` / `edit`: **`minimax-h3-image`**, **`minimax-h3-image-local`** — MiniMax H3-Image (`tryon.api.minimax.MiniMaxH3ImageAdapter`, `tryon.models.minimax_h3_image.MiniMaxH3ImageLocalAdapter`). Builds on #171 generate-only (`h3_image_adapter.py`): adds `edit` (1–16 refs), local Diffusers, planner needles, and full docs. Docs: `api-reference/minimax-h3-image.md`, `local-models/minimax-h3-image.md`.

@@ -13,6 +13,7 @@ from .fashn import FashnVTONAdapter
 from .google_vton import GoogleVTONAdapter
 from .outfitanyone import OutfitAnyonePlusAdapter
 from .photoroom import PhotoroomVTONAdapter
+from .pixelcut import PixelcutVTONAdapter
 
 __all__ = [
     "FluxVTONAdapter",
@@ -21,4 +22,5 @@ __all__ = [
     "GoogleVTONAdapter",
     "OutfitAnyonePlusAdapter",
     "PhotoroomVTONAdapter",
+    "PixelcutVTONAdapter",
 ]

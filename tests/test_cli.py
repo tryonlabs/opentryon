@@ -271,6 +271,22 @@ def check_outfitanyone_plus_dry_run():
     print("\u2713 vton outfitanyone-plus --dry-run resolves the expected call")
 
 
+def check_pixelcut_vton_dry_run():
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        code = cli_main([
+            "vton", "--model", "pixelcut-vton",
+            "--person-image", "data/model-1.jpg",
+            "--garment-image", "data/garment.png",
+            "--dry-run",
+        ])
+    printed = buf.getvalue()
+    print(printed, end="")
+    assert code == 0, printed
+    assert "PixelcutVTONAdapter" in printed and "generate_and_decode" in printed, printed
+    print("\u2713 vton pixelcut-vton --dry-run resolves the expected call")
+
+
 def check_photoroom_dry_runs():
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
@@ -3486,6 +3502,7 @@ if __name__ == "__main__":
     check_fashn_dry_runs()
     check_google_vton_dry_run()
     check_outfitanyone_plus_dry_run()
+    check_pixelcut_vton_dry_run()
     check_photoroom_dry_runs()
     check_gemini_omni_dry_runs()
     check_new_media_models_dry_runs()
