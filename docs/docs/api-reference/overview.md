@@ -535,6 +535,27 @@ Registry id: `flux3-image` on `generate` and `edit`. See [FLUX 3 Image](flux3-im
 
 ---
 
+### `Flux31ImageAdapter`
+
+Adapter for [FLUX 3.1 Image](https://docs.bfl.ml/flux_3_1/flux31_image_overview) — unified generate/edit on `POST /v1/flux-3.1-image` (quality/fast `mode`, up to 16MP, masks, structured `bounding_boxes`, grounding `off`|`auto`|`force`).
+
+```python
+from tryon.api import Flux31ImageAdapter
+
+adapter = Flux31ImageAdapter()
+
+images = adapter.generate_text_to_image(
+    prompt="Editorial fashion still",
+    aspect_ratio="3:4",
+    resolution="2k",
+    mode="quality",
+)
+```
+
+Registry id: `flux3-1-image` on `generate` and `edit`. See [FLUX 3.1 Image](flux3-1-image).
+
+---
+
 ### `Flux3ImageKleinAdapter`
 
 Adapter for [FLUX 3 Image Klein](https://docs.bfl.ml/flux_3/flux3_image_klein) — unified generate/edit on `POST /v1/flux-3-image-klein` (distilled sibling; no grounding; optional `seed` / `steps` / exact width×height).
