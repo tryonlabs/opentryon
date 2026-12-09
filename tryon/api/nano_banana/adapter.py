@@ -177,14 +177,18 @@ def _generate_video_to_image_interaction(
     aspect_ratio: Optional[str],
     resolution: Optional[str],
     aspect_ratios: Dict[str, Any],
+    allowed_resolutions: Optional[tuple[str, ...]] = ("1K", "2K", "4K"),
 ) -> List[Image.Image]:
     """Video-to-image via Interactions API (Nano Banana 2 / 2.1 / 2 Lite)."""
     if aspect_ratio and aspect_ratio not in aspect_ratios:
         raise ValueError(
             f"Invalid aspect ratio '{aspect_ratio}'. Valid options: {list(aspect_ratios.keys())}"
         )
-    if resolution is not None and resolution not in ("1K", "2K", "4K"):
-        raise ValueError(f"Invalid resolution '{resolution}'. Must be '1K', '2K', or '4K'")
+    if resolution is not None and allowed_resolutions and resolution not in allowed_resolutions:
+        raise ValueError(
+            f"Invalid resolution '{resolution}'. "
+            f"Must be one of {allowed_resolutions}"
+        )
     response_format: Dict[str, Any] = {"type": "image"}
     if aspect_ratio:
         response_format["aspect_ratio"] = aspect_ratio
@@ -1047,6 +1051,7 @@ class NanoBanana2Adapter:
     # Preview model ID per https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image-preview
     MODEL_NAME = "gemini-3.1-flash-image-preview"
     ASPECT_RATIOS = GEMINI_3_PRO_ASPECT_RATIOS
+    VALID_RESOLUTIONS = ("1K", "2K", "4K")
 
     def __init__(self, api_key: Optional[str] = None):
         """
@@ -1122,8 +1127,11 @@ class NanoBanana2Adapter:
         Returns:
             List of PIL Image objects.
         """
-        if resolution not in ("1K", "2K", "4K"):
-            raise ValueError(f"Invalid resolution '{resolution}'. Must be '1K', '2K', or '4K'")
+        if resolution not in self.VALID_RESOLUTIONS:
+            raise ValueError(
+                f"Invalid resolution '{resolution}'. "
+                f"Must be one of {self.VALID_RESOLUTIONS}"
+            )
 
         config = {}
         image_config_params = {}
@@ -1179,8 +1187,11 @@ class NanoBanana2Adapter:
         Returns:
             List of PIL Image objects.
         """
-        if resolution not in ("1K", "2K", "4K"):
-            raise ValueError(f"Invalid resolution '{resolution}'. Must be '1K', '2K', or '4K'")
+        if resolution not in self.VALID_RESOLUTIONS:
+            raise ValueError(
+                f"Invalid resolution '{resolution}'. "
+                f"Must be one of {self.VALID_RESOLUTIONS}"
+            )
 
         pil_image = self._prepare_image_input(image)
         image_part = self._image_to_part(pil_image)
@@ -1234,8 +1245,11 @@ class NanoBanana2Adapter:
         Returns:
             List of PIL Image objects.
         """
-        if resolution not in ("1K", "2K", "4K"):
-            raise ValueError(f"Invalid resolution '{resolution}'. Must be '1K', '2K', or '4K'")
+        if resolution not in self.VALID_RESOLUTIONS:
+            raise ValueError(
+                f"Invalid resolution '{resolution}'. "
+                f"Must be one of {self.VALID_RESOLUTIONS}"
+            )
 
         image_parts = [self._image_to_part(self._prepare_image_input(img)) for img in images]
         contents = image_parts + [prompt]
@@ -1323,6 +1337,42 @@ class NanoBanana2Adapter:
             aspect_ratio=aspect_ratio,
             resolution=resolution,
             aspect_ratios=self.ASPECT_RATIOS,
+        )
+
+
+class NanoBanana3Adapter(NanoBanana21Adapter):
+    """
+    Adapter for Gemini Nano Banana 3 (``gemini-nano-banana-3``), GA 8 Dec 2026.
+
+    Flagship Gemini image model: 1K–8K output, mask editing, layer decomposition,
+    virtual try-on, and video-to-image. Same generate/edit surface as Nano Banana 2.1
+    with an expanded resolution tier (including ``8K``).
+
+    Reference: https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3
+    """
+
+    MODEL_NAME = "gemini-nano-banana-3"
+    VALID_RESOLUTIONS = ("1K", "2K", "4K", "8K")
+
+    def generate_video_to_image(
+        self,
+        video: Union[str, io.BytesIO, bytes, Path],
+        prompt: str,
+        resolution: str = "2K",
+        aspect_ratio: Optional[str] = None,
+        **kwargs,
+    ) -> List[Image.Image]:
+        if kwargs:
+            raise TypeError(f"Unexpected keyword arguments: {sorted(kwargs)}")
+        return _generate_video_to_image_interaction(
+            self.client,
+            model=self.MODEL_NAME,
+            video=video,
+            prompt=prompt,
+            aspect_ratio=aspect_ratio,
+            resolution=resolution,
+            aspect_ratios=self.ASPECT_RATIOS,
+            allowed_resolutions=self.VALID_RESOLUTIONS,
         )
 
 

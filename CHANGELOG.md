@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `generate` / `edit`: **`nano-banana-3`** — Google Nano Banana 3 (`gemini-nano-banana-3`, GA 2026-12-08; `NanoBanana3Adapter`, `GEMINI_API_KEY`). Same surface as 2.1 with **8K** output and video-to-image via `--video`. Docs: `api-reference/nano-banana.md`.
+- `video-generate`: **`fal-recast-pro`** — Fal Recast Pro person replacement (`FalRecastProAdapter`, `FAL_KEY`, queue `fal-ai/recast-pro`). Docs: `api-reference/fal-recast-pro.md`.
+- `understand`: **`glm-5.4`** — Z.ai flagship multimodal understanding (`GLMUnderstandAdapter`, `ZAI_API_KEY`). Docs: `api-reference/glm.md`.
 - `vton`: **`pixelcut-vton`** — Pixelcut developer virtual try-on API (`tryon.api.vton.pixelcut.PixelcutVTONAdapter`, `PIXELCUT_API_KEY`, beta `POST /v1/try-on`). Supports URL JSON and multipart local uploads; optional async job polling. No vendor open weights (local VTON remains `leffa` / `catvton`). Docs: `api-reference/pixelcut-vton.md`.
 - `generate` / `edit`: **`flux3-1-image`** — Black Forest Labs FLUX 3.1 Image (`tryon.api.flux3.Flux31ImageAdapter`, `BFL_API_KEY`). `POST /v1/flux-3.1-image` with quality/fast mode, megapixel tiers to 16MP, masks, structured bounding boxes, and grounding off/auto/force. Docs: `api-reference/flux3-1-image.md`.
 - `video-generate`: **`magi-2-preview`** — Sand.ai Magi-2 hosted audio-video API (`tryon.api.sandai.Magi2PreviewAdapter`, `SAND_API_KEY`). 1080p T2V/I2V, 4–30s, native audio; asset upload for I2V. Docs: `api-reference/magi-2-preview.md`. Open MAGI-2 Preview weights are not registered (8× Hopper).

@@ -1238,6 +1238,7 @@ def _nano_banana_generate_args(
     wide: bool = False,
     *,
     with_video_to_image: bool = False,
+    with_8k: bool = False,
 ) -> List[Arg]:
     args = [
         Arg(("--prompt", "-p"), "prompt", required=True, help="Text prompt"),
@@ -1253,7 +1254,8 @@ def _nano_banana_generate_args(
             ),
         )
     if with_resolution:
-        args.append(Arg(("--resolution",), "resolution", default="2K", choices=["1K", "2K", "4K"]))
+        res_choices = ["1K", "2K", "4K", "8K"] if with_8k else ["1K", "2K", "4K"]
+        args.append(Arg(("--resolution",), "resolution", default="2K", choices=res_choices))
     if with_grounding:
         args.append(Arg(("--use-search-grounding",), "use_search_grounding", action="store_true", help="Ground with Google Search"))
     return args
@@ -1636,6 +1638,28 @@ _GENERATE = {
         alt_method_on_video="generate_video_to_image",
         args=_nano_banana_generate_args(
             with_resolution=True, with_grounding=True, wide=True, with_video_to_image=True
+        ),
+    ),
+    "nano-banana-3": ModelSpec(
+        id="nano-banana-3",
+        label="Nano Banana 3 (gemini-nano-banana-3)",
+        import_path="tryon.api.nano_banana",
+        class_name="NanoBanana3Adapter",
+        method="generate_text_to_image",
+        output_kind="images",
+        env_hint="GEMINI_API_KEY",
+        notes=(
+            "GA 2026-12-08 flagship Gemini image model on gemini-nano-banana-3. "
+            "1K/2K/4K/8K, masks, layer tools, and VTON on the API; OpenTryOn wires "
+            "generate/edit/video-to-image. Same GEMINI_API_KEY."
+        ),
+        alt_method_on_video="generate_video_to_image",
+        args=_nano_banana_generate_args(
+            with_resolution=True,
+            with_grounding=True,
+            wide=True,
+            with_video_to_image=True,
+            with_8k=True,
         ),
     ),
     "nano-banana-2-lite": ModelSpec(
@@ -2109,6 +2133,22 @@ _EDIT = {
             Arg(("--prompt", "-p"), "prompt", required=True, help="Editing instruction"),
             _gemini_aspect_ratio(wide=True),
             Arg(("--resolution",), "resolution", default="2K", choices=["1K", "2K", "4K"]),
+        ],
+    ),
+    "nano-banana-3": ModelSpec(
+        id="nano-banana-3",
+        label="Nano Banana 3",
+        import_path="tryon.api.nano_banana",
+        class_name="NanoBanana3Adapter",
+        method="generate_image_edit",
+        output_kind="images",
+        env_hint="GEMINI_API_KEY",
+        notes="GA 2026-12-08; gemini-nano-banana-3 editing up to 8K.",
+        args=[
+            _img(("--image", "-i"), "image", "Input image (path or URL)", required=True),
+            Arg(("--prompt", "-p"), "prompt", required=True, help="Editing instruction"),
+            _gemini_aspect_ratio(wide=True),
+            Arg(("--resolution",), "resolution", default="2K", choices=["1K", "2K", "4K", "8K"]),
         ],
     ),
     "nano-banana-2-lite": ModelSpec(
@@ -2760,6 +2800,44 @@ _UNDERSTAND = {
             Arg(("--max-tokens",), "max_tokens", type=int, help="Max output tokens"),
             Arg(("--temperature",), "temperature", type=float, help="Sampling temperature (Z.ai default 1.0)"),
             Arg(("--top-p",), "top_p", type=float, help="Nucleus sampling (Z.ai default 0.95)"),
+        ],
+    ),
+    "glm-5.4": ModelSpec(
+        id="glm-5.4",
+        label="GLM-5.4 (Zhipu / Z.ai flagship multimodal understanding)",
+        import_path="tryon.api.zai",
+        class_name="GLMUnderstandAdapter",
+        method="understand",
+        output_kind="text",
+        env_hint="ZAI_API_KEY",
+        notes=(
+            "Z.ai Loop Transformer flagship (glm-5.4). Text/image/video/file in, text out. "
+            "1M context, 128K max output. Thinking enabled (use --reasoning-effort). "
+            "No separate glm-5.4-flash model id exists yet — use glm-5.3-flashx for speed."
+        ),
+        args=[
+            Arg(
+                ("--glm-model",),
+                "glm_model",
+                target="init",
+                call_name="model",
+                default="glm-5.4",
+                choices=["glm-5.4"],
+                help="GLM model id",
+            ),
+            Arg(("--image", "-i"), "image", help="Image to understand (path or URL)"),
+            Arg(("--video",), "video", help="Video to understand (path or URL)"),
+            Arg(("--prompt", "-p"), "prompt", help="Question/instruction for the model"),
+            Arg(
+                ("--reasoning-effort",),
+                "reasoning_effort",
+                default="max",
+                choices=["low", "high", "max"],
+                help="Reasoning depth",
+            ),
+            Arg(("--max-tokens",), "max_tokens", type=int, help="Max output tokens"),
+            Arg(("--temperature",), "temperature", type=float, help="Sampling temperature (default 1.0)"),
+            Arg(("--top-p",), "top_p", type=float, help="Nucleus sampling (default 0.95)"),
         ],
     ),
     "deepseek-flash": ModelSpec(
@@ -4206,6 +4284,54 @@ _VIDEO_GENERATE = {
                 default="16:9",
                 choices=["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
                 help="Required for T2V (cannot be adaptive). Ignored for I2V.",
+            ),
+        ],
+    ),
+    "fal-recast-pro": ModelSpec(
+        id="fal-recast-pro",
+        label="Recast Pro (Fal, video person replacement)",
+        import_path="tryon.api.fal",
+        class_name="FalRecastProAdapter",
+        method="generate_video_recast",
+        output_kind="video_bytes",
+        env_hint="FAL_KEY",
+        notes=(
+            "Fal fal-ai/recast-pro — replace people in a 5–45s clip using 1–10 reference "
+            "photos; preserves motion, cuts, and audio. Third-party hoster (no first-party "
+            "Recast API). Pricing per second at 480p/720p/1080p. Same FAL_KEY as fal-h3-max."
+        ),
+        args=[
+            Arg(("--video",), "video", required=True, help="Source clip (path, URL, or data URI)"),
+            Arg(
+                ("--reference-images",),
+                "reference_images",
+                nargs="+",
+                required=True,
+                help="1–10 identity reference photos (mapped to @Image1, @Image2 in prompt)",
+            ),
+            Arg(
+                ("--prompt", "-p"),
+                "prompt",
+                help="Optional cast mapping, e.g. 'Replace the model with @Image1 and @Image2'",
+            ),
+            Arg(
+                ("--keep-original-outfit",),
+                "keep_original_outfit",
+                action="store_true",
+                help="Keep source outfits; swap face/hair only",
+            ),
+            Arg(
+                ("--resolution",),
+                "resolution",
+                default="720p",
+                choices=["480p", "720p", "1080p"],
+            ),
+            Arg(
+                ("--no-safety-checker",),
+                "enable_safety_checker",
+                action="store_false",
+                default=True,
+                help="Disable Fal safety checker (authorized callers only)",
             ),
         ],
     ),

@@ -1,9 +1,10 @@
 ---
 sidebar_position: 26
-title: GLM-5.3-FlashX Understanding
-description: Multimodal text, image, and video understanding using Zhipu's GLM-5.3-FlashX via the opentryon GLMUnderstandAdapter.
+title: GLM Understanding (Z.ai)
+description: Multimodal text, image, and video understanding using Zhipu GLM-5.4 and GLM-5.3-FlashX via GLMUnderstandAdapter.
 keywords:
   - GLM
+  - GLM-5.4
   - GLM-5.3
   - GLM-5.3-FlashX
   - Zhipu
@@ -15,7 +16,9 @@ keywords:
   - reasoning
 ---
 
-# GLM-5.3-FlashX Understanding
+# GLM Understanding (Z.ai)
+
+[GLM-5.4](https://docs.z.ai/guides/vlm/glm-5.4) is Zhipu's Loop Transformer flagship (`glm-5.4` on Chat Completions). OpenTryOn registers it as **`glm-5.4`** on `understand` (text/image/video in, text out; thinking enabled via `reasoning_effort`). For the speed tier, use **`glm-5.3-flashx`**.
 
 [GLM-5.3-FlashX](https://docs.z.ai/guides/vlm/glm-5.3-flash) is Zhipu's
 high-speed serving tier of GLM-5.3-Flash (up to 200 tokens/s, launched
@@ -31,13 +34,14 @@ photography, or any other visual content.
 
 ## Capabilities
 
-| Capability | `glm-5.3-flashx` | Notes |
+| Capability | `glm-5.4` | `glm-5.3-flashx` |
 |---|---|---|
-| Modalities | Text, image, video in | Text out |
-| Context | 1M tokens | 128K max output |
-| Thinking | Always on | `thinking.type` only supports `enabled`; use `reasoning_effort` to control depth instead |
-| Reasoning depth | `reasoning_effort`: `low`, `high`, `max` (default `max`) | Trades thoroughness vs latency/cost |
-| Serving | Same weights as GLM-5.3-Flash, faster inference tier | ~100K domestic accelerators behind the speedup |
+| Modalities | Text, image, video in | Same |
+| Context | 1M tokens | 1M tokens |
+| Max output | 128K | 128K |
+| Thinking | Enabled (`clear_thinking: false`) | Always on; only `thinking.type=enabled` |
+| Reasoning depth | `reasoning_effort`: `low`, `high`, `max` | Same |
+| Serving | Flagship glm-5.4 | ~200 tok/s FlashX tier |
 
 ## Prerequisites
 
@@ -88,7 +92,7 @@ base64 data URIs.
 ## CLI
 
 ```bash
-opentryon understand --model glm-5.3-flashx \
+opentryon understand --model glm-5.4 \
   --image garment.jpg --prompt "Describe this outfit."
 
 opentryon understand --model glm-5.3-flashx \
@@ -100,7 +104,8 @@ opentryon understand --model glm-5.3-flashx \
 
 Same registry model appears as an MCP tool (no extra wiring):
 
-- `understand_glm_5_3_flashx` — Z.ai API (`ZAI_API_KEY`)
+- `understand_glm_5_4` — flagship `glm-5.4` (`ZAI_API_KEY`)
+- `understand_glm_5_3_flashx` — FlashX speed tier
 
 See [MCP Server](../getting-started/mcp.md) and
 [`mcp-server/README.md`](https://github.com/tryonlabs/opentryon/blob/main/mcp-server/README.md).
@@ -114,7 +119,7 @@ class GLMUnderstandAdapter:
     def __init__(
         self,
         api_key: Optional[str] = None,       # ZAI_API_KEY
-        model: str = "glm-5.3-flashx",
+        model: str = "glm-5.3-flashx",  # or glm-5.4
         base_url: Optional[str] = None,      # ZAI_BASE_URL or the Z.ai default
     )
 ```
@@ -129,5 +134,6 @@ Return dict keys: `text`, `reasoning`, `model`, `usage`.
 
 ## References
 
+- [GLM-5.4 guide](https://docs.z.ai/guides/vlm/glm-5.4)
 - [GLM-5.3-Flash/FlashX guide](https://docs.z.ai/guides/vlm/glm-5.3-flash)
 - [Z.ai API reference](https://docs.z.ai/api-reference/introduction)

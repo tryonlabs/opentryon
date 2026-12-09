@@ -303,6 +303,7 @@ Local Diffusers twin: `generate_qwen_image_local`, `edit_qwen_image_local`,
 | `video_generate_hailuo_2_3` | MiniMax Hailuo 2.3 | `MINIMAX_API_KEY` |
 | `video_generate_minimax_h3` | MiniMax H3 (official API) | `MINIMAX_API_KEY` |
 | `video_generate_minimax_h3_max` | MiniMax H3 Max (official API, fast) | `MINIMAX_API_KEY` |
+| `video_generate_fal_recast_pro` | Recast Pro (Fal, video person replacement) | `FAL_KEY` |
 | `video_generate_fal_h3_max` | MiniMax H3 Max (Fal, T2V / I2V / R2V) | `FAL_KEY` |
 | `video_generate_fal_h3_max_lipsync` | MiniMax H3 Max Lip Sync (Fal, image + audio → video) | `FAL_KEY` |
 | `video_generate_fal_h3_max_relight` | MiniMax H3 Max Relight (Fal, video + lighting sphere → video) | `FAL_KEY` |

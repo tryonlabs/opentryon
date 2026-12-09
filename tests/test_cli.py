@@ -2394,6 +2394,81 @@ def check_nano_banana_21_and_fashn_vton_local():
     print("\u2713 nano-banana-2.1 (generate/edit, wide ratios) and fashn-vton-1.5 (local VTON) resolve and validate")
 
 
+def check_nano_banana_3_glm_54_fal_recast():
+    from unittest import mock
+
+    from tryon.api.fal import FalRecastProAdapter
+    from tryon.api.nano_banana import NanoBanana3Adapter
+
+    cases = [
+        (["generate", "--model", "nano-banana-3", "--prompt", "hero", "--resolution", "8K", "--aspect-ratio", "16:9"],
+         "NanoBanana3Adapter", "generate_text_to_image", ["'resolution': '8K'"]),
+        (["edit", "--model", "nano-banana-3", "--image", "a.jpg", "--prompt", "refine", "--resolution", "8K"],
+         "NanoBanana3Adapter", "generate_image_edit", ["'resolution': '8K'"]),
+        (["understand", "--model", "glm-5.4", "--image", "g.jpg", "--prompt", "Describe outfit"],
+         "GLMUnderstandAdapter", "understand", ["'model': 'glm-5.4'"]),
+        (["video-generate", "--model", "fal-recast-pro", "--video", "clip.mp4",
+          "--reference-images", "a.jpg", "b.jpg", "--prompt", "Replace with @Image1", "--resolution", "1080p"],
+         "FalRecastProAdapter", "generate_video_recast",
+         ["'video': 'clip.mp4'", "'resolution': '1080p'"]),
+    ]
+    for argv, cls, method, needles in cases:
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = cli_main([*argv, "--dry-run"])
+        printed = buf.getvalue()
+        assert code == 0, printed
+        assert cls in printed and f".{method}(" in printed, printed
+        for needle in needles:
+            assert needle in printed, (needle, printed)
+
+    assert NanoBanana3Adapter.MODEL_NAME == "gemini-nano-banana-3"
+    assert "8K" in NanoBanana3Adapter.VALID_RESOLUTIONS
+    adapter = NanoBanana3Adapter(api_key="test")
+    try:
+        adapter.generate_text_to_image("x", resolution="4K-only-bad")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bad resolution must be rejected")
+
+    fal = FalRecastProAdapter(api_key="test")
+    with mock.patch.object(fal, "_run", return_value=b"mp4") as run:
+        assert fal.generate_video_recast(
+            "https://e.com/v.mp4",
+            ["https://e.com/a.jpg"],
+            resolution="720p",
+        ) == b"mp4"
+    payload = run.call_args.args[0]
+    assert payload["video_url"] == "https://e.com/v.mp4"
+    assert payload["resolution"] == "720p"
+    assert len(payload["reference_image_urls"]) == 1
+
+    from tryon.api.zai import GLMUnderstandAdapter
+
+    glm = GLMUnderstandAdapter(api_key="test", model="glm-5.4")
+    captured = {}
+
+    class FakeCompletions:
+        def create(self, **kwargs):
+            captured.update(kwargs)
+            msg = type("M", (), {"content": "ok", "reasoning_content": None})()
+            choice = type("C", (), {"message": msg})()
+            usage = type("U", (), {"model_dump": lambda self: {}})()
+            return type("R", (), {"choices": [choice], "usage": usage, "model": "glm-5.4"})()
+
+    class FakeClient:
+        chat = type("Chat", (), {"completions": FakeCompletions()})()
+
+    with mock.patch.object(glm, "client", FakeClient()):
+        glm.understand_image("https://e.com/i.jpg", prompt="hi", reasoning_effort="high")
+    assert captured["model"] == "glm-5.4"
+    assert captured["extra_body"]["thinking"]["type"] == "enabled"
+    assert captured["extra_body"]["thinking"]["clear_thinking"] is False
+
+    print("\u2713 nano-banana-3 (8K), glm-5.4, fal-recast-pro dry-run and adapter validation")
+
+
 def check_gemini_38_understand_and_tts():
     import base64
     import json
@@ -3483,6 +3558,7 @@ if __name__ == "__main__":
     check_gemini_38_understand_and_tts()
     check_gemini_embedding_2()
     check_nano_banana_21_and_fashn_vton_local()
+    check_nano_banana_3_glm_54_fal_recast()
     check_decide_embed_haiku_relight_dry_runs()
     check_decision_helpers_and_adapters()
     check_embeddings_packaging_and_adapters()

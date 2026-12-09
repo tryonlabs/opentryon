@@ -1,12 +1,14 @@
 ---
 sidebar_position: 6
 title: Nano Banana (Gemini Image Generation)
-description: Generate high-quality images using Google's Gemini image generation models (Nano Banana, Nano Banana Pro, Nano Banana 2, Nano Banana 2.1, Nano Banana 2 Lite)
+description: Generate high-quality images using Google's Gemini image generation models (Nano Banana through Nano Banana 3)
 keywords:
   - nano banana
   - nano banana 2
   - nano banana 2 lite
   - nano banana 2.1
+  - nano banana 3
+  - gemini-nano-banana-3
   - gemini-nano-banana-2.1
   - gemini image generation
   - image generation
@@ -26,12 +28,13 @@ Nano Banana provides adapters for Google's Gemini image generation models, enabl
 
 ## Overview
 
-The `tryon.api.nano_banana` module provides five adapters:
+The `tryon.api.nano_banana` module provides six adapters:
 
 - **NanoBananaAdapter**: Gemini 2.5 Flash Image — Fast, efficient, 1024px resolution
 - **NanoBananaProAdapter**: Gemini 3 Pro Image Preview — Advanced, up to 4K resolution, search grounding
 - **NanoBanana2Adapter**: Gemini 3.1 Flash Image (Nano Banana 2) — Pro capabilities at Flash speed; 512px–4K, subject consistency, precise instruction following. See [Google's announcement](https://blog.google/innovation-and-ai/technology/ai/nano-banana-2/).
 - **NanoBanana21Adapter**: Nano Banana 2.1 (`gemini-nano-banana-2.1`, GA 6 Oct 2026) — successor to Nano Banana 2 with better quality, text rendering and multi-turn character consistency, 1K/2K/4K, plus wide ratios `1:4`, `4:1`, `1:8`, `8:1`. `gemini-3.1-flash-image` (Nano Banana 2) is deprecated with no shutdown date announced.
+- **NanoBanana3Adapter**: Nano Banana 3 (`gemini-nano-banana-3`, GA 8 Dec 2026) — flagship Gemini image model on the same generate/edit/video-to-image surface as 2.1 with **8K** resolution. CLI: `opentryon generate|edit --model nano-banana-3`. See [Gemini API model page](https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3).
 - **NanoBanana2LiteAdapter**: Gemini 3.1 Flash-Lite Image (Nano Banana 2 Lite) — Google's fastest/cheapest tier; 1K resolution only, up to 14 reference images, but "not optimized for multiple reference inputs or multi-turn sequential editing" per Google's docs. See [Google DeepMind's announcement](https://deepmind.google/models/gemini-image/flash-lite/).
 
 ## Prerequisites
