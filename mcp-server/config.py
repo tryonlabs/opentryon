@@ -119,6 +119,14 @@ _PROVIDER_CATALOG: Tuple[Tuple[str, str, str, Tuple[str, ...], str], ...] = (
         "sandbox_ for watermarked tests.",
     ),
     (
+        "pixelcut",
+        "Pixelcut",
+        "https://www.pixelcut.ai/developer-settings",
+        ("PIXELCUT_API_KEY",),
+        "Developer API (beta try-on, bg remove, upscale). Unlocks pixelcut-vton. "
+        "No open try-on weights from Pixelcut — use leffa/catvton locally.",
+    ),
+    (
         "vertex",
         "Google Vertex Virtual Try-On",
         "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/imagen/virtual-try-on-001",

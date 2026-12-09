@@ -93,6 +93,7 @@ async def check_dry_run_calls() -> None:
         ("vton_fashn_tryon_max", {"model_image": "p.jpg", "product_image": "g.jpg", "dry_run": True}, False),
         ("vton_fashn_tryon_v1_6", {"model_image": "p.jpg", "product_image": "g.jpg", "dry_run": True}, False),
         ("vton_outfitanyone_plus", {"person": "p.jpg", "garment": "g.jpg", "dry_run": True}, False),
+        ("vton_pixelcut_vton", {"person": "p.jpg", "garment": "g.jpg", "dry_run": True}, False),
         ("vton_photoroom_vton", {"person": "p.jpg", "garment": "g.jpg", "dry_run": True}, False),
         ("vton_photoroom_virtual_model", {"garment": "g.jpg", "dry_run": True}, False),
         ("generate_nano_banana", {"prompt": "a red dress", "dry_run": True}, False),
@@ -399,6 +400,12 @@ async def check_list_and_set_api_keys() -> None:
         u["service"] == "vton" and u["model"] == "google-vton"
         for u in by_id["vertex"]["unlocks"]
     )
+    assert "pixelcut" in by_id
+    assert by_id["pixelcut"]["vars"][0]["name"] == "PIXELCUT_API_KEY"
+    assert any(
+        u["service"] == "vton" and u["model"] == "pixelcut-vton"
+        for u in by_id["pixelcut"]["unlocks"]
+    )
     assert "photoroom" in by_id
     assert by_id["photoroom"]["vars"][0]["name"] == "PHOTOROOM_API_KEY"
     assert any(
@@ -442,6 +449,7 @@ async def check_list_and_set_api_keys() -> None:
     assert "GOOGLE_CLOUD_PROJECT" in allowed
     assert "GOOGLE_CLOUD_LOCATION" in allowed
     assert "PHOTOROOM_API_KEY" in allowed
+    assert "PIXELCUT_API_KEY" in allowed
     assert "TOKENHUB_API_KEY" in allowed
     assert "TENCENT_TOKENHUB_API_KEY" in allowed
     assert "poolside" in by_id

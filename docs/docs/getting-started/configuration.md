@@ -269,6 +269,14 @@ No API key. Needs `pip install opentryon[local]` and a CUDA GPU.
    `vton --model photoroom-virtual-model` (flat-lay → on-model). Plus / Enterprise
    Image Editing API. See [Photoroom](../api-reference/photoroom.md).
 
+### Pixelcut (Virtual Try-On, beta)
+
+1. Create a developer key at [Pixelcut](https://www.pixelcut.ai/developer-settings)
+2. Add to `.env`: `PIXELCUT_API_KEY=sk_...`
+
+   Covers `vton --model pixelcut-vton`. No Pixelcut open weights — use `leffa` or
+   `catvton` for local VTON. See [Pixelcut VTON](../api-reference/pixelcut-vton.md).
+
 ### MiniMax (Hailuo 2.3 + H3 + H3 Max)
 
 1. Sign up at [MiniMax Open Platform](https://platform.minimax.io/)

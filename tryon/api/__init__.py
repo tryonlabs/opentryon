@@ -27,6 +27,7 @@ _LAZY_ATTRS = {
     "GoogleVTONAdapter": ".vton",
     "OutfitAnyonePlusAdapter": ".vton",
     "PhotoroomVTONAdapter": ".vton",
+    "PixelcutVTONAdapter": ".vton",
     "PImageAdapter": ".pruna",
     "PImageEditAdapter": ".pruna",
     "PImageIdeogramAdapter": ".pruna",
