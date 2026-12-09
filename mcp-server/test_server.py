@@ -170,10 +170,17 @@ async def check_dry_run_calls() -> None:
         ("video_generate_wan_3_0", {"prompt": "runway walk", "dry_run": True}, False),
         ("video_generate_minimax_h3", {"prompt": "runway walk", "dry_run": True}, False),
         ("video_generate_minimax_h3_max", {"prompt": "runway walk", "dry_run": True}, False),
+        ("video_generate_fal_recast_pro", {
+            "video": "clip.mp4",
+            "reference_images": ["a.jpg", "b.jpg"],
+            "prompt": "Replace with @Image1",
+            "dry_run": True,
+        }, False),
         ("video_generate_fal_h3_max", {"prompt": "runway walk", "dry_run": True}, False),
         ("video_generate_fal_h3_max_lipsync", {"image": "p.jpg", "audio": "line.wav", "dry_run": True}, False),
         ("video_generate_p_video_2_pro", {"prompt": "runway walk", "dry_run": True}, False),
         ("understand_qwen3_8_omni_flash", {"audio": "line.wav", "prompt": "what is said?", "dry_run": True}, False),
+        ("understand_glm_5_4", {"image": "p.jpg", "prompt": "describe this", "dry_run": True}, False),
         ("understand_glm_5_3_flashx", {"image": "p.jpg", "prompt": "describe this", "dry_run": True}, False),
         ("understand_deepseek_flash", {"image": "p.jpg", "prompt": "describe this", "dry_run": True}, False),
         ("understand_deepseek_vl2", {"image": "p.jpg", "prompt": "describe this", "dry_run": True}, True),
@@ -227,6 +234,7 @@ async def check_dry_run_calls() -> None:
         ("audio_to_video_nvidia_lipsync", {"video": "v.mp4", "audio": "a.wav", "dry_run": True}, False),
         ("bg_remove_ben2", {"image": "i.jpg", "dry_run": True}, True),
         ("tts_eleven_v4", {"text": "Welcome to the spring collection.", "dry_run": True}, False),
+        ("generate_nano_banana_3", {"prompt": "hero", "resolution": "8K", "aspect_ratio": "16:9", "dry_run": True}, False),
         ("generate_nano_banana_2_1", {"prompt": "banner", "aspect_ratio": "4:1", "dry_run": True}, False),
         ("edit_nano_banana_2_1", {"image": "p.jpg", "prompt": "make it blue", "aspect_ratio": "1:8", "dry_run": True}, False),
         ("vton_fashn_vton_1_5", {"person": "p.jpg", "garment": "g.jpg", "category": "bottoms", "dry_run": True}, True),
@@ -385,6 +393,10 @@ async def check_list_and_set_api_keys() -> None:
     assert by_id["fal"]["vars"][0]["name"] == "FAL_KEY"
     assert any(
         u["service"] == "video-generate" and u["model"] == "fal-h3-max"
+        for u in by_id["fal"]["unlocks"]
+    )
+    assert any(
+        u["service"] == "video-generate" and u["model"] == "fal-recast-pro"
         for u in by_id["fal"]["unlocks"]
     )
     assert "pruna" in by_id

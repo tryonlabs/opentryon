@@ -53,6 +53,7 @@ DEFAULT_BASE_URL = "https://api.z.ai/api/paas/v4"
 
 VALID_MODELS = {
     "glm-5.3-flashx",
+    "glm-5.4",
 }
 VALID_REASONING_EFFORTS = {"low", "high", "max"}
 
@@ -172,9 +173,14 @@ class GLMUnderstandAdapter:
         kwargs: Dict[str, Any] = {
             "model": model,
             "messages": [{"role": "user", "content": content}],
-            # GLM-5.3-FlashX rejects thinking.type: disabled; only "enabled" is valid.
-            "extra_body": {"thinking": {"type": "enabled"}},
         }
+        if model == "glm-5.4":
+            kwargs["extra_body"] = {
+                "thinking": {"type": "enabled", "clear_thinking": False},
+            }
+        else:
+            # GLM-5.3-FlashX rejects thinking.type: disabled; only "enabled" is valid.
+            kwargs["extra_body"] = {"thinking": {"type": "enabled"}}
         if max_tokens is not None:
             kwargs["max_tokens"] = max_tokens
         if temperature is not None:

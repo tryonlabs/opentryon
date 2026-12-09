@@ -23,6 +23,7 @@ This is **not** the MiniMax first-party V2 API. Official MiniMax H3 Max (`--mode
 | `fal-h3-max` | Fal queue | T2V, I2V, **R2V** | `FAL_KEY` |
 | `fal-h3-max-lipsync` | Fal queue | Image + audio → lip-synced video | `FAL_KEY` |
 | `fal-h3-max-relight` | Fal queue | Video + lighting-sphere image → relit video | `FAL_KEY` |
+| `fal-recast-pro` | Fal queue | Video person replacement (reference photos) | `FAL_KEY` |
 | `minimax-h3` | MiniMax V2 | T2V, I2V, R2V (Python), 2K | `MINIMAX_API_KEY` |
 
 No open weights for H3 Max. Local H3-Base is `--model minimax-h3-local`.

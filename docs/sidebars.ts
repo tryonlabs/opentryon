@@ -96,6 +96,7 @@ const sidebars: SidebarsConfig = {
         'api-reference/minimax-h3',
         'api-reference/minimax-h3-image',
         'api-reference/fal-h3-max',
+        'api-reference/fal-recast-pro',
         'api-reference/muse-image',
         'api-reference/muse-video',
         'api-reference/wan',
