@@ -237,7 +237,7 @@ See [Hy4 TokenHub](../api-reference/hy4.md) and [Hy4 local](../local-models/hy4.
    # Optional: QWEN_IMAGE_BASE_URL for Qwen-Image T2I / I2I / VTON
    ```
 
-   Same key covers `understand --model qwen3.8-max`, `understand --model qwen3.8-omni-flash` (adds `--audio`), `generate|edit|vton --model qwen-image`, `video-generate --model wan-api` / `wan-3.0`, and **Beijing-region** `vton --model outfitanyone-plus` (`aitryon-plus`). International keys used for Qwen/Wan do not unlock OutfitAnyone-Plus.
+   Same key covers `understand --model qwen3.8-max`, `understand --model qwen3.8-omni-flash` (adds `--audio`), `generate|edit|vton --model qwen-image`, `video-generate --model wan-api` / `wan-3.0` / `happywan` (HappyWan also needs `HAPPYWAN_API_BASE_URL` workspace URL), and **Beijing-region** `vton --model outfitanyone-plus` (`aitryon-plus`). International keys used for Qwen/Wan do not unlock OutfitAnyone-Plus.
 
    Local open-weight twin (`pip install opentryon[local]`, CUDA, recent Diffusers):
 

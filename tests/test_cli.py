@@ -2394,6 +2394,43 @@ def check_nano_banana_21_and_fashn_vton_local():
     print("\u2713 nano-banana-2.1 (generate/edit, wide ratios) and fashn-vton-1.5 (local VTON) resolve and validate")
 
 
+def check_happywan_adapter():
+    from unittest import mock
+
+    from tryon.api.wan import HappyWanVideoAdapter
+
+    base = "https://ws-test.ap-southeast-1.maas.aliyuncs.com/api/v1"
+    adapter = HappyWanVideoAdapter(
+        api_key="test",
+        base_url=base,
+        model="happywan-prime",
+    )
+    with mock.patch.object(adapter, "_submit", return_value="task-1") as submit, mock.patch.object(
+        adapter, "_poll", return_value={"video_url": "https://example.com/out.mp4"}
+    ), mock.patch.object(adapter, "_download", return_value=b"mp4"):
+        out = adapter.generate_text_to_video(
+            prompt="runway walk",
+            duration=5,
+            resolution="720P",
+            ratio="16:9",
+        )
+    assert out == b"mp4"
+    payload = submit.call_args.args[0]
+    assert payload["model"] == "happywan-prime"
+    assert payload["input"]["prompt"] == "runway walk"
+    assert payload["parameters"]["reference_task_type"] == "auto"
+    assert payload["parameters"]["duration"] == 5
+
+    try:
+        HappyWanVideoAdapter(api_key="test", base_url="https://dashscope-intl.aliyuncs.com/api/v1")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-workspace base URL must be rejected")
+
+    print("\u2713 HappyWan adapter payload shape and workspace base URL validation")
+
+
 def check_nano_banana_3_glm_54_fal_recast():
     from unittest import mock
 
@@ -3515,6 +3552,12 @@ def check_new_media_models_dry_runs():
         (["video-generate", "--model", "wan-3.0", "--prompt", "animate",
           "--image", "data/model-1.jpg"],
          "WanVideoAdapter", "generate_image_to_video"),
+        (["video-generate", "--model", "happywan", "--prompt", "runway walk",
+          "--duration", "5", "--resolution", "720P"],
+         "HappyWanVideoAdapter", "generate_text_to_video"),
+        (["video-generate", "--model", "happywan", "--prompt", "Image 1 is the model",
+          "--reference-image", "data/model-1.jpg", "--reference-task-type", "reference"],
+         "HappyWanVideoAdapter", "generate_text_to_video"),
         (["video-generate", "--model", "wan-2.2", "--prompt", "runway walk"],
          "Wan22Adapter", "generate_text_to_video"),
         (["video-generate", "--model", "wan-2.2", "--prompt", "animate",
@@ -3558,6 +3601,7 @@ if __name__ == "__main__":
     check_gemini_38_understand_and_tts()
     check_gemini_embedding_2()
     check_nano_banana_21_and_fashn_vton_local()
+    check_happywan_adapter()
     check_nano_banana_3_glm_54_fal_recast()
     check_decide_embed_haiku_relight_dry_runs()
     check_decision_helpers_and_adapters()

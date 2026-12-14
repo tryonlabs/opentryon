@@ -4608,6 +4608,106 @@ _VIDEO_GENERATE = {
             Arg(("--watermark",), "watermark", action="store_true"),
         ],
     ),
+    "happywan": ModelSpec(
+        id="happywan",
+        label="HappyWan (Alibaba Model Studio All-in-One video)",
+        import_path="tryon.api.wan",
+        class_name="HappyWanVideoAdapter",
+        method="generate_text_to_video",
+        output_kind="video_bytes",
+        alt_method_on_image="generate_image_to_video",
+        alt_image_dest="image",
+        env_hint="DASHSCOPE_API_KEY",
+        notes=(
+            "Alibaba HappyWan (happywan / happywan-prime / happywan-prime-us). "
+            "T2V, first/last frame I2V, reference-to-video, edit, and extend up to 45s "
+            "with native audio. **Requires** HAPPYWAN_API_BASE_URL workspace host "
+            "({WorkspaceId}.{region}.maas.aliyuncs.com/api/v1) — not dashscope-intl. "
+            "Same DASHSCOPE_API_KEY as Wan/Qwen; region must match workspace."
+        ),
+        args=[
+            Arg(("--prompt", "-p"), "prompt", help="Text prompt (reference clips as Image 1, Video 1, …)"),
+            Arg(("--image",), "image", help="First-frame image (I2V)", alt_only=True),
+            Arg(
+                ("--last-frame",),
+                "last_frame",
+                help="Last-frame image (I2V; can be used without --image per API)",
+                alt_only=True,
+            ),
+            Arg(
+                ("--reference-image",),
+                "reference_images",
+                nargs="+",
+                help="Reference-to-video images (not combinable with --image/--last-frame)",
+            ),
+            Arg(
+                ("--reference-video",),
+                "reference_videos",
+                nargs="+",
+                help="Reference videos, or source clip for edit/extend",
+            ),
+            Arg(
+                ("--reference-audio",),
+                "reference_audios",
+                nargs="+",
+                help="Reference audio (needs at least one reference image or video)",
+            ),
+            Arg(
+                ("--reference-task-type",),
+                "reference_task_type",
+                default="auto",
+                choices=["auto", "reference", "edit", "extend"],
+                help="Task mode; auto upgrades to reference when --reference-* is set",
+            ),
+            Arg(
+                ("--model-version",),
+                "model_version",
+                target="init",
+                call_name="model",
+                default="happywan-prime",
+                choices=["happywan", "happywan-prime", "happywan-prime-us"],
+            ),
+            Arg(
+                ("--duration",),
+                "duration",
+                type=int,
+                default=-1,
+                help="Seconds 2-45, or -1 for smart duration (edit requires -1)",
+            ),
+            Arg(
+                ("--resolution",),
+                "resolution",
+                default="1080P",
+                choices=["480P", "720P", "1080P"],
+            ),
+            Arg(
+                ("--ratio",),
+                "ratio",
+                default="adaptive",
+                choices=["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+            ),
+            Arg(("--no-audio",), "audio", action="store_false", default=True),
+            Arg(("--watermark",), "watermark", action="store_true"),
+            Arg(
+                ("--output-format",),
+                "output_format",
+                default="mp4",
+                choices=["mp4", "mov"],
+            ),
+            Arg(
+                ("--return-last-frame",),
+                "return_last_frame",
+                action="store_true",
+                help="Return JPEG last frame alongside video (API flag)",
+            ),
+            Arg(
+                ("--base-url",),
+                "base_url",
+                target="init",
+                help="Workspace API root incl. /api/v1 (default HAPPYWAN_API_BASE_URL)",
+            ),
+        ],
+    ),
     "wan-2.2": ModelSpec(
         id="wan-2.2",
         label="Wan 2.2 (local Diffusers)",
