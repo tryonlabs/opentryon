@@ -310,6 +310,7 @@ Local Diffusers twin: `generate_qwen_image_local`, `edit_qwen_image_local`,
 | `video_generate_minimax_h3_local` | MiniMax H3 (local Diffusers) | local/GPU |
 | `video_generate_wan_api` | Alibaba Wan 2.x (DashScope) | `DASHSCOPE_API_KEY` |
 | `video_generate_wan_3_0` | Alibaba Wan 3.0 (DashScope) | `DASHSCOPE_API_KEY` |
+| `video_generate_happywan` | HappyWan All-in-One (workspace maas URL) | `DASHSCOPE_API_KEY` + `HAPPYWAN_API_BASE_URL` |
 | `video_generate_wan_2_2` | Wan 2.2 (local Diffusers) | local/GPU |
 | `video_generate_runway_gen4_5` | Runway Gen-4.5 | `RUNWAYML_API_SECRET` |
 | `video_generate_cosmos3` | NVIDIA Cosmos 3 Generator nano | `NVIDIA_API_KEY` |

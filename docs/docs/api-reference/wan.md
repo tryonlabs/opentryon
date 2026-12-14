@@ -10,6 +10,8 @@ First-party [Alibaba Cloud Model Studio](https://www.alibabacloud.com/help/en/mo
 
 Wan 3.0 is a closed, hosted model (`wan3.0-video`). Alibaba has not published 3.0 open weights; the local twin remains [Wan 2.2](../local-models/wan-2.2.md) (`--model wan-2.2`).
 
+**HappyWan** (`--model happywan`) is a separate All-in-One family on the **workspace** `maas.aliyuncs.com` endpoint only — see [HappyWan](./happywan.md).
+
 | CLI model | Default API model |
 |---|---|
 | `wan-api` | `wan2.6-t2v` (also `wan2.7-t2v`, `wan2.2-t2v-plus`, `wan2.6-i2v`, …) |

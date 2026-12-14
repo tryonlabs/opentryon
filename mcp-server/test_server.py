@@ -168,6 +168,7 @@ async def check_dry_run_calls() -> None:
         ("video_generate_veo", {"prompt": "a cat", "image": "cat.jpg", "dry_run": True}, False),
         ("video_generate_gemini_omni", {"prompt": "a cat walking", "dry_run": True}, False),
         ("video_generate_wan_3_0", {"prompt": "runway walk", "dry_run": True}, False),
+        ("video_generate_happywan", {"prompt": "runway walk", "duration": 5, "dry_run": True}, False),
         ("video_generate_minimax_h3", {"prompt": "runway walk", "dry_run": True}, False),
         ("video_generate_minimax_h3_max", {"prompt": "runway walk", "dry_run": True}, False),
         ("video_generate_fal_recast_pro", {
@@ -430,6 +431,10 @@ async def check_list_and_set_api_keys() -> None:
     )
     assert any(
         u["service"] == "vton" and u["model"] == "outfitanyone-plus"
+        for u in by_id["dashscope"]["unlocks"]
+    )
+    assert any(
+        u["service"] == "video-generate" and u["model"] == "happywan"
         for u in by_id["dashscope"]["unlocks"]
     )
     assert any(

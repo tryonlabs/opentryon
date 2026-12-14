@@ -100,6 +100,7 @@ const sidebars: SidebarsConfig = {
         'api-reference/muse-image',
         'api-reference/muse-video',
         'api-reference/wan',
+        'api-reference/happywan',
         'api-reference/runway-gen4.5',
         'api-reference/nvidia-nim',
         'api-reference/cosmos3-nano',

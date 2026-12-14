@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `video-generate`: **`happywan`** — Alibaba HappyWan All-in-One video (`HappyWanVideoAdapter`, `DASHSCOPE_API_KEY` + `HAPPYWAN_API_BASE_URL` workspace maas host). T2V, I2V, reference/edit/extend up to 45s. Docs: `api-reference/happywan.md`.
 - `generate` / `edit`: **`nano-banana-3`** — Google Nano Banana 3 (`gemini-nano-banana-3`, GA 2026-12-08; `NanoBanana3Adapter`, `GEMINI_API_KEY`). Same surface as 2.1 with **8K** output and video-to-image via `--video`. Docs: `api-reference/nano-banana.md`.
 - `video-generate`: **`fal-recast-pro`** — Fal Recast Pro person replacement (`FalRecastProAdapter`, `FAL_KEY`, queue `fal-ai/recast-pro`). Docs: `api-reference/fal-recast-pro.md`.
 - `understand`: **`glm-5.4`** — Z.ai flagship multimodal understanding (`GLMUnderstandAdapter`, `ZAI_API_KEY`). Docs: `api-reference/glm.md`.

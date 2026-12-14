@@ -102,6 +102,7 @@ _LAZY_ATTRS = {
     "FalH3MaxAdapter": ".fal",
     "MuseImageAdapter": ".muse",
     "WanVideoAdapter": ".wan",
+    "HappyWanVideoAdapter": ".wan",
     "RunwayVideoAdapter": ".runway",
     "Thx01Adapter": ".hal_x",
     "MoondreamAdapter": ".moondream",
