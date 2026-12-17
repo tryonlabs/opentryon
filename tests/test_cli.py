@@ -245,10 +245,14 @@ def check_gpt_image_26_dry_runs():
         assert "GPTImageAdapter" in printed and f".{expect_method}(" in printed, printed
         assert f"'model_version': '{expect_version}'" in printed, printed
 
+    from PIL import Image
+
     adapter = GPTImageAdapter(api_key="sk-test", model_version="gpt-image-2.6-flare")
     with mock.patch.object(adapter.client.images, "edit") as edit:
         edit.return_value = type("R", (), {"data": [type("D", (), {"b64_json": "aGk="})()]})()
-        adapter.generate_image_edit(["x.png"], prompt="hi", complexity="low")
+        adapter.generate_image_edit(
+            [Image.new("RGB", (4, 4))], prompt="hi", complexity="low"
+        )
     kwargs = edit.call_args.kwargs
     assert "input_fidelity" not in kwargs and kwargs.get("complexity") == "low"
 
