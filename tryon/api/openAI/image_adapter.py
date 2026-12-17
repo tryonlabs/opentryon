@@ -1,8 +1,8 @@
 """
 GPT Image (OpenAI Image Generation) API Adapter
 
-Adapter for OpenAI's GPT Image models (GPT-Image-1 / 1.5 and ChatGPT Images 2.5
-Flare / Sunburst).
+Adapter for OpenAI's GPT Image models (GPT-Image-1 / 1.5, ChatGPT Images 2.5 and
+2.6 Flare / Sunburst).
 
 These models support high-quality image generation and image editing using
 text prompts and reference images. This adapter provides a clean, unified
@@ -25,6 +25,8 @@ Models:
 - GPT-Image-1.5 (gpt-image-1.5): Enhanced quality (constructor default; CLI --model gpt-image)
 - ChatGPT Images 2.5 Flare (gpt-image-2.5-flare): Fast everyday generation (CLI --model gpt-image-2.5)
 - ChatGPT Images 2.5 Sunburst (gpt-image-2.5-sunburst): Precision edits (CLI --model gpt-image-2.5-sunburst)
+- ChatGPT Images 2.6 Flare (gpt-image-2.6-flare): Faster iteration (CLI --model gpt-image-2.6)
+- ChatGPT Images 2.6 Sunburst (gpt-image-2.6-sunburst): Detailed edits (CLI --model gpt-image-2.6-sunburst)
 
 Examples:
     Text-to-image with latest model:
@@ -84,6 +86,8 @@ except ImportError:
 VALID_SIZES = {"1024x1024", "1536x1024", "1024x1536", "auto"}
 VALID_QUALITY = {"low", "high", "medium", "auto"}
 VALID_QUALITY_2_5 = VALID_QUALITY | {"xhigh", "max"}
+VALID_COMPLEXITY = {"low", "medium", "high"}
+OUTPUT_FORMAT_GENERATE = {"png", "jpeg", "webp", "svg", "gif"}
 INPUT_FIDELITY = {"low", "high"}
 VALID_MODELS = {
     "gpt-image-1",
@@ -92,10 +96,14 @@ VALID_MODELS = {
     "gpt-image-2.5-sunburst",
     "gpt-image-2.5-flare-2026-09-08",
     "gpt-image-2.5-sunburst-2026-09-08",
+    "gpt-image-2.6-flare",
+    "gpt-image-2.6-sunburst",
 }
 MODEL_ALIASES = {
     "gpt-image-2.5": "gpt-image-2.5-flare",
     "chatgpt-images-2.5": "gpt-image-2.5-flare",
+    "gpt-image-2.6": "gpt-image-2.6-flare",
+    "chatgpt-images-2.6": "gpt-image-2.6-flare",
 }
 
 
@@ -108,8 +116,16 @@ def _is_gpt_image_25(model_version: str) -> bool:
     return "gpt-image-2.5" in (model_version or "")
 
 
+def _is_gpt_image_26(model_version: str) -> bool:
+    return "gpt-image-2.6" in (model_version or "")
+
+
+def _is_gpt_image_modern(model_version: str) -> bool:
+    return _is_gpt_image_25(model_version) or _is_gpt_image_26(model_version)
+
+
 def _allowed_quality(model_version: str):
-    if _is_gpt_image_25(model_version):
+    if _is_gpt_image_modern(model_version):
         return VALID_QUALITY_2_5
     return VALID_QUALITY
 
@@ -188,6 +204,8 @@ class GPTImageAdapter:
         quality: str = "auto",
         background: str = "auto",
         n: int = 1,
+        complexity: Optional[str] = None,
+        output_format: Optional[str] = None,
     ) -> List[bytes]:
         
         """
@@ -259,14 +277,35 @@ class GPTImageAdapter:
         if quality not in allowed_quality:
             raise ValueError(f"Invalid quality: {quality}, Available Options are: {allowed_quality}")
 
-        response = self.client.images.generate(
-            model=self.model_version,
-            prompt=prompt,
-            size=size,
-            quality=quality,
-            background=background,
-            n=n,
-        )
+        if complexity is not None:
+            if not _is_gpt_image_26(self.model_version):
+                raise ValueError("complexity is only supported on GPT-Image-2.6 models.")
+            if complexity not in VALID_COMPLEXITY:
+                raise ValueError(f"Invalid complexity: {complexity}. Options: {VALID_COMPLEXITY}")
+        if output_format is not None:
+            if not _is_gpt_image_26(self.model_version):
+                raise ValueError("output_format is only supported on GPT-Image-2.6 models.")
+            fmt = output_format.lower()
+            if fmt not in OUTPUT_FORMAT_GENERATE:
+                raise ValueError(
+                    f"Invalid output_format: {output_format}. Options: {OUTPUT_FORMAT_GENERATE}"
+                )
+            output_format = fmt
+
+        gen_kwargs: dict = {
+            "model": self.model_version,
+            "prompt": prompt,
+            "size": size,
+            "quality": quality,
+            "background": background,
+            "n": n,
+        }
+        if complexity is not None:
+            gen_kwargs["complexity"] = complexity
+        if output_format is not None:
+            gen_kwargs["output_format"] = output_format
+
+        response = self.client.images.generate(**gen_kwargs)
 
         output_images = []
 
@@ -287,6 +326,8 @@ class GPTImageAdapter:
         background: str = "auto",
         input_fidelity: str = "low",
         n: int = 1,
+        complexity: Optional[str] = None,
+        output_format: Optional[str] = None,
     ) -> List[bytes]:
         
         """
@@ -383,9 +424,23 @@ class GPTImageAdapter:
         if quality not in allowed_quality:
             raise ValueError(f"Invalid quality: {quality}, Available Options are: {allowed_quality}")
 
-        if input_fidelity not in INPUT_FIDELITY:
+        is_26 = _is_gpt_image_26(self.model_version)
+        if not is_26 and input_fidelity not in INPUT_FIDELITY:
             raise ValueError(f"input_fidelity can only be {INPUT_FIDELITY}")
-
+        if complexity is not None:
+            if not is_26:
+                raise ValueError("complexity is only supported on GPT-Image-2.6 models.")
+            if complexity not in VALID_COMPLEXITY:
+                raise ValueError(f"Invalid complexity: {complexity}. Options: {VALID_COMPLEXITY}")
+        if output_format is not None:
+            if not is_26:
+                raise ValueError("output_format is only supported on GPT-Image-2.6 models.")
+            fmt = output_format.lower()
+            if fmt not in OUTPUT_FORMAT_GENERATE:
+                raise ValueError(
+                    f"Invalid output_format: {output_format}. Options: {OUTPUT_FORMAT_GENERATE}"
+                )
+            output_format = fmt
 
         # Prepare base images
         image_files = [self.prepare_image(img) for img in images]
@@ -398,9 +453,14 @@ class GPTImageAdapter:
             "size": size,
             "quality": quality,
             "background": background,
-            "input_fidelity": input_fidelity,
             "n": n,
         }
+        if not is_26:
+            kwargs["input_fidelity"] = input_fidelity
+        if complexity is not None:
+            kwargs["complexity"] = complexity
+        if output_format is not None:
+            kwargs["output_format"] = output_format
 
         # Attach mask only if it exists
         if mask:

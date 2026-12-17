@@ -214,6 +214,55 @@ def check_gpt_image_25_dry_runs():
     print("\u2713 generate/edit gpt-image-2.5 / sunburst --dry-run pin Flare vs 1.5")
 
 
+def check_gpt_image_26_dry_runs():
+    from unittest import mock
+
+    from tryon.api.openAI.image_adapter import GPTImageAdapter
+
+    flare = GPTImageAdapter(api_key="sk-test", model_version="gpt-image-2.6")
+    assert flare.model_version == "gpt-image-2.6-flare"
+
+    cases = [
+        (
+            ["generate", "--model", "gpt-image-2.6", "--prompt", "editorial still",
+             "--complexity", "high", "--output-format", "webp"],
+            "generate_text_to_image",
+            "gpt-image-2.6-flare",
+        ),
+        (
+            ["edit", "--model", "gpt-image-2.6-sunburst", "--images", "a.jpg",
+             "--prompt", "make it blue", "--complexity", "medium"],
+            "generate_image_edit",
+            "gpt-image-2.6-sunburst",
+        ),
+    ]
+    for argv, expect_method, expect_version in cases:
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = cli_main([*argv, "--dry-run"])
+        printed = buf.getvalue()
+        assert code == 0, printed
+        assert "GPTImageAdapter" in printed and f".{expect_method}(" in printed, printed
+        assert f"'model_version': '{expect_version}'" in printed, printed
+
+    adapter = GPTImageAdapter(api_key="sk-test", model_version="gpt-image-2.6-flare")
+    with mock.patch.object(adapter.client.images, "edit") as edit:
+        edit.return_value = type("R", (), {"data": [type("D", (), {"b64_json": "aGk="})()]})()
+        adapter.generate_image_edit(["x.png"], prompt="hi", complexity="low")
+    kwargs = edit.call_args.kwargs
+    assert "input_fidelity" not in kwargs and kwargs.get("complexity") == "low"
+
+    _25 = GPTImageAdapter(api_key="sk-test", model_version="gpt-image-2.5-flare")
+    try:
+        _25.generate_text_to_image("x", complexity="high")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("complexity must be rejected on 2.5")
+
+    print("\u2713 generate/edit gpt-image-2.6 Flare/Sunburst dry-run and edit kwargs")
+
+
 def check_fashn_dry_runs():
     for model_id, expect_model_name in [
         ("fashn-tryon-max", "tryon-max"),
@@ -3619,6 +3668,7 @@ if __name__ == "__main__":
     check_p_image_tryon_dry_run()
     check_nano_banana_2_lite_dry_runs()
     check_gpt_image_25_dry_runs()
+    check_gpt_image_26_dry_runs()
     check_fashn_dry_runs()
     check_google_vton_dry_run()
     check_outfitanyone_plus_dry_run()

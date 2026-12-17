@@ -170,6 +170,8 @@ Every tool returns a structured dict: `{"success": true/false, ...}` -- never ra
 | `generate_gpt_image` | OpenAI GPT Image 1.5 | `OPENAI_API_KEY` |
 | `generate_gpt_image_2_5` | ChatGPT Images 2.5 Flare | `OPENAI_API_KEY` |
 | `generate_gpt_image_2_5_sunburst` | ChatGPT Images 2.5 Sunburst | `OPENAI_API_KEY` |
+| `generate_gpt_image_2_6` | ChatGPT Images 2.6 Flare | `OPENAI_API_KEY` |
+| `generate_gpt_image_2_6_sunburst` | ChatGPT Images 2.6 Sunburst | `OPENAI_API_KEY` |
 | `generate_luma_image` | Luma Photon | `LUMA_AI_API_KEY` |
 | `generate_seedream` | ByteDance Seedream 5.0 Pro | `ARK_API_KEY` |
 | `generate_ideogram` | Ideogram 4.0 | `IDEOGRAM_API_KEY` |
@@ -204,6 +206,8 @@ Every tool returns a structured dict: `{"success": true/false, ...}` -- never ra
 | `edit_gpt_image` | OpenAI GPT Image 1.5 | `OPENAI_API_KEY` |
 | `edit_gpt_image_2_5` | ChatGPT Images 2.5 Flare | `OPENAI_API_KEY` |
 | `edit_gpt_image_2_5_sunburst` | ChatGPT Images 2.5 Sunburst | `OPENAI_API_KEY` |
+| `edit_gpt_image_2_6` | ChatGPT Images 2.6 Flare | `OPENAI_API_KEY` |
+| `edit_gpt_image_2_6_sunburst` | ChatGPT Images 2.6 Sunburst | `OPENAI_API_KEY` |
 | `edit_seedream` | ByteDance Seedream 5.0 Pro (edit / multi-ref) | `ARK_API_KEY` |
 | `edit_p_image_edit` | Pruna P-Image-Edit | `PRUNA_API_KEY` |
 | `edit_p_image_upscale` | Pruna P-Image-Upscale | `PRUNA_API_KEY` |

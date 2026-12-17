@@ -104,6 +104,8 @@ async def check_dry_run_calls() -> None:
         ("edit_gpt_image_2_5", {"images": ["a.jpg"], "prompt": "make it blue", "dry_run": True}, False),
         ("generate_gpt_image_2_5_sunburst", {"prompt": "editorial still", "dry_run": True}, False),
         ("edit_gpt_image_2_5_sunburst", {"images": ["a.jpg"], "prompt": "make it blue", "dry_run": True}, False),
+        ("generate_gpt_image_2_6", {"prompt": "editorial still", "complexity": "high", "dry_run": True}, False),
+        ("edit_gpt_image_2_6_sunburst", {"images": ["a.jpg"], "prompt": "make it blue", "dry_run": True}, False),
         ("understand_kimi_k2_6", {"image": "i.jpg", "dry_run": True}, False),
         ("understand_kimi_k2_7_code", {"image": "i.jpg", "dry_run": True}, False),
         ("understand_kimi_k3", {"image": "i.jpg", "dry_run": True}, False),
