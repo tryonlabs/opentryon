@@ -1,13 +1,16 @@
 ---
 sidebar_position: 7
 title: GPT-Image (OpenAI Image Generation)
-description: Generate and edit images with OpenAI GPT-Image-1 / 1.5 and ChatGPT Images 2.5 (Flare and Sunburst).
+description: Generate and edit images with OpenAI GPT-Image-1 / 1.5 and ChatGPT Images 2.5 / 2.6 (Flare and Sunburst).
 keywords:
   - GPT-Image-1
   - GPT-Image-1.5
   - ChatGPT Images 2.5
+  - ChatGPT Images 2.6
   - gpt-image-2.5-flare
   - gpt-image-2.5-sunburst
+  - gpt-image-2.6-flare
+  - gpt-image-2.6-sunburst
   - OpenAI image generation
   - image generation
   - text to image
@@ -19,10 +22,12 @@ keywords:
 
 # GPT-Image (OpenAI Image Generation)
 
-OpenAI's GPT Image models provide high-quality image generation. Use **ChatGPT Images 2.5** (Flare / Sunburst) for new work. `--model gpt-image` stays on GPT-Image-1.5 so existing scripts do not silently jump versions.
+OpenAI's GPT Image models provide high-quality image generation. Use **ChatGPT Images 2.6** (Flare / Sunburst) for the latest API; **2.5** remains for existing workloads. `--model gpt-image` stays on GPT-Image-1.5 so legacy scripts do not silently jump versions.
 
 ## Models Available
 
+- **ChatGPT Images 2.6 Flare** (`gpt-image-2.6-flare`): Fast iteration. CLI `--model gpt-image-2.6` (`gpt-image-2.6` aliases to Flare). Supports `complexity` and `output_format` (including `svg` / `gif` on generate).
+- **ChatGPT Images 2.6 Sunburst** (`gpt-image-2.6-sunburst`): Detailed layouts and edits. CLI `--model gpt-image-2.6-sunburst`. Image edits omit `input_fidelity` (not supported on 2.6).
 - **ChatGPT Images 2.5 Flare** (`gpt-image-2.5-flare`): Fast everyday generation. CLI `--model gpt-image-2.5` (and `--model-version gpt-image-2.5` aliases to Flare).
 - **ChatGPT Images 2.5 Sunburst** (`gpt-image-2.5-sunburst`): Precision edits. CLI `--model gpt-image-2.5-sunburst`.
 - **GPT-Image-1.5**: Previous generation (CLI `--model gpt-image` default).
@@ -32,7 +37,7 @@ OpenAI's GPT Image models provide high-quality image generation. Use **ChatGPT I
 
 The `tryon.api.openAI.image_adapter` module provides:
 
-- **GPTImageAdapter**: OpenAI Images API (GPT-Image-1 / 1.5 and ChatGPT Images 2.5 Flare / Sunburst)
+- **GPTImageAdapter**: OpenAI Images API (GPT-Image-1 / 1.5 and ChatGPT Images 2.5 / 2.6 Flare / Sunburst)
 - Strong prompt understanding
 - Consistent composition and visual accuracy
 - Multiple image conditioning
@@ -64,6 +69,12 @@ adapter = GPTImageAdapter(model_version="gpt-image-2.5")
 
 # ChatGPT Images 2.5 Sunburst (precision edits)
 adapter = GPTImageAdapter(model_version="gpt-image-2.5-sunburst")
+
+# ChatGPT Images 2.6 Flare (latest fast tier)
+adapter = GPTImageAdapter(model_version="gpt-image-2.6")
+
+# ChatGPT Images 2.6 Sunburst (detail / precision edits)
+adapter = GPTImageAdapter(model_version="gpt-image-2.6-sunburst")
 
 # Explicitly specify GPT-Image-1.5
 adapter = GPTImageAdapter(model_version="gpt-image-1.5")

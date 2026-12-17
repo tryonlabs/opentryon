@@ -434,6 +434,68 @@ def _gpt_image_25_edit_args(default_version: str) -> List[Arg]:
     ]
 
 
+_GPT_IMAGE_2_6_VERSIONS = [
+    "gpt-image-2.6-flare",
+    "gpt-image-2.6-sunburst",
+    "gpt-image-2.6",
+]
+_GPT_IMAGE_2_6_OUTPUT_FORMATS = ["png", "jpeg", "webp", "svg", "gif"]
+
+
+def _gpt_image_26_generate_args(default_version: str) -> List[Arg]:
+    return [
+        Arg(("--prompt", "-p"), "prompt", required=True, help="Text prompt"),
+        Arg(("--size",), "size", default="auto", choices=_GPT_IMAGE_2_5_SIZES),
+        Arg(("--quality",), "quality", default="auto", choices=_GPT_IMAGE_2_5_QUALITY,
+            help="2.6 supports low through max and auto"),
+        Arg(("--complexity",), "complexity", choices=["low", "medium", "high"],
+            help="Planning depth (default high when omitted upstream)"),
+        Arg(("--background",), "background", default="auto"),
+        Arg(
+            ("--output-format",),
+            "output_format",
+            choices=_GPT_IMAGE_2_6_OUTPUT_FORMATS,
+            help="png/jpeg/webp; svg and gif on generate only",
+        ),
+        Arg(("--n",), "n", type=int, default=1, help="Number of images"),
+        Arg(
+            ("--model-version",),
+            "model_version",
+            target="init",
+            default=default_version,
+            choices=_GPT_IMAGE_2_6_VERSIONS,
+            help="2.6 Flare = fast; Sunburst = detail. gpt-image-2.6 aliases to Flare.",
+        ),
+    ]
+
+
+def _gpt_image_26_edit_args(default_version: str) -> List[Arg]:
+    return [
+        Arg(("--images",), "images", nargs="+", required=True,
+            help="One or more input images (paths or URLs)"),
+        Arg(("--prompt", "-p"), "prompt", help="Editing instruction"),
+        Arg(("--mask",), "mask", help="Optional mask image"),
+        Arg(("--size",), "size", default="auto", choices=_GPT_IMAGE_2_5_SIZES),
+        Arg(("--quality",), "quality", default="auto", choices=_GPT_IMAGE_2_5_QUALITY),
+        Arg(("--complexity",), "complexity", choices=["low", "medium", "high"]),
+        Arg(("--background",), "background", default="auto"),
+        Arg(
+            ("--output-format",),
+            "output_format",
+            choices=_GPT_IMAGE_2_6_OUTPUT_FORMATS,
+        ),
+        Arg(("--n",), "n", type=int, default=1),
+        Arg(
+            ("--model-version",),
+            "model_version",
+            target="init",
+            default=default_version,
+            choices=_GPT_IMAGE_2_6_VERSIONS,
+            help="2.6 Flare = everyday; Sunburst = precision. No input_fidelity on 2.6 edits.",
+        ),
+    ]
+
+
 def _qwen_image_pinned_common_args(dashscope_model: str) -> List[Arg]:
     tail = _qwen_image_common_args()[1:]
     return [
@@ -1817,6 +1879,34 @@ _GENERATE = {
         ),
         args=_gpt_image_25_generate_args("gpt-image-2.5-sunburst"),
     ),
+    "gpt-image-2.6": ModelSpec(
+        id="gpt-image-2.6",
+        label="ChatGPT Images 2.6 Flare (OpenAI)",
+        import_path="tryon.api.openAI.image_adapter",
+        class_name="GPTImageAdapter",
+        method="generate_text_to_image",
+        output_kind="image_bytes",
+        env_hint="OPENAI_API_KEY",
+        notes=(
+            "GPT-Image-2.6 Flare (fast iteration). Same OPENAI_API_KEY as --model gpt-image. "
+            "API id gpt-image-2.6-flare; Sunburst: --model gpt-image-2.6-sunburst. "
+            "Supports complexity, svg/gif output. CLI --model gpt-image stays on 1.5."
+        ),
+        args=_gpt_image_26_generate_args("gpt-image-2.6-flare"),
+    ),
+    "gpt-image-2.6-sunburst": ModelSpec(
+        id="gpt-image-2.6-sunburst",
+        label="ChatGPT Images 2.6 Sunburst (OpenAI)",
+        import_path="tryon.api.openAI.image_adapter",
+        class_name="GPTImageAdapter",
+        method="generate_text_to_image",
+        output_kind="image_bytes",
+        env_hint="OPENAI_API_KEY",
+        notes=(
+            "GPT-Image-2.6 Sunburst (detailed layouts and edits). Everyday: --model gpt-image-2.6 (Flare)."
+        ),
+        args=_gpt_image_26_generate_args("gpt-image-2.6-sunburst"),
+    ),
     "muse-image": ModelSpec(
         id="muse-image",
         label="Muse Image (Meta Model API)",
@@ -2292,6 +2382,31 @@ _EDIT = {
             "Everyday gen/edit: --model gpt-image-2.5 (Flare)."
         ),
         args=_gpt_image_25_edit_args("gpt-image-2.5-sunburst"),
+    ),
+    "gpt-image-2.6": ModelSpec(
+        id="gpt-image-2.6",
+        label="ChatGPT Images 2.6 Flare (OpenAI, edit)",
+        import_path="tryon.api.openAI.image_adapter",
+        class_name="GPTImageAdapter",
+        method="generate_image_edit",
+        output_kind="image_bytes",
+        env_hint="OPENAI_API_KEY",
+        notes=(
+            "GPT-Image-2.6 Flare edit. Precision: --model gpt-image-2.6-sunburst. "
+            "2.6 edits omit input_fidelity (unsupported upstream)."
+        ),
+        args=_gpt_image_26_edit_args("gpt-image-2.6-flare"),
+    ),
+    "gpt-image-2.6-sunburst": ModelSpec(
+        id="gpt-image-2.6-sunburst",
+        label="ChatGPT Images 2.6 Sunburst (OpenAI, edit)",
+        import_path="tryon.api.openAI.image_adapter",
+        class_name="GPTImageAdapter",
+        method="generate_image_edit",
+        output_kind="image_bytes",
+        env_hint="OPENAI_API_KEY",
+        notes="GPT-Image-2.6 Sunburst precision edits.",
+        args=_gpt_image_26_edit_args("gpt-image-2.6-sunburst"),
     ),
     "muse-image": ModelSpec(
         id="muse-image",
