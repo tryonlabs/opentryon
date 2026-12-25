@@ -326,12 +326,12 @@ No API key. Needs `pip install opentryon[local]` and a CUDA GPU. **No first-part
 
 Uses the same `GEMINI_API_KEY` as Nano Banana, Veo and Gemini Omni (optional `GEMINI_API_BASE_URL`). Covers `understand --model gemini-3.8-flash` and `tts --model gemini-3.8-flash-tts` / `gemini-3.8-flash-lite-tts`, and `embed --model gemini-embedding-2`. See [Gemini 3.8 Flash](../api-reference/gemini-3-8.md) and [Gemini Embedding 2](../api-reference/gemini-embedding-2.md).
 
-### Anthropic (claude-haiku-5-5)
+### Anthropic (claude-opus-5-6 / claude-haiku-5-5)
 
 1. Create a key at [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys)
 2. Add to `.env`: `ANTHROPIC_API_KEY=your_key`
 
-   Covers `understand --model claude-haiku-5-5` (text/image, no video) and is the same key Studio chat uses when `OPENTRYON_AGENT_LLM_PROVIDER=anthropic`. See [Claude Haiku 5.5](../api-reference/claude.md).
+   Covers `understand --model claude-opus-5-6` and `claude-haiku-5-5` (text/image, no video) and is the same key Studio chat uses when `OPENTRYON_AGENT_LLM_PROVIDER=anthropic`. See [Claude Opus & Haiku](../api-reference/claude.md).
 
 ### Typesafe AI (jev)
 

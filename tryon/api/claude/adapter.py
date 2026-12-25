@@ -12,6 +12,9 @@ https://platform.claude.com/docs/en/models/haiku-5-5/overview
 https://platform.claude.com/docs/en/build-with-claude/effort
 
 Models:
+- claude-opus-5-6: Released 2026-12-21. Flagship Claude; same Messages surface as
+  Haiku (text + images in, text out; no video). 1M context, 128K max output;
+  adaptive thinking on by default with ``effort`` (low / medium / high / xhigh / max).
 - claude-haiku-5-5: Released 2026-10-07. Adaptive thinking on by default;
   ``effort`` (low / medium / high / xhigh / max, default medium) controls depth.
   ``thinking={"type": "disabled"}`` is accepted at ``high`` effort or below
@@ -50,7 +53,7 @@ except ImportError:
     _ANTHROPIC_AVAILABLE = False
     anthropic = None
 
-VALID_MODELS = {"claude-haiku-5-5"}
+VALID_MODELS = {"claude-haiku-5-5", "claude-opus-5-6"}
 VALID_EFFORTS = {"low", "medium", "high", "xhigh", "max"}
 DEFAULT_MAX_TOKENS = 4096
 DEFAULT_UNDERSTAND_PROMPT = "Describe what is shown in as much relevant detail as possible."

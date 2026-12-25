@@ -2118,6 +2118,12 @@ def check_tts_dry_runs():
 def check_decide_embed_haiku_relight_dry_runs():
     """claude-haiku-5-5, fal-h3-max-relight and the new decide / embed services."""
     cases = [
+        (["understand", "--model", "gpt-6.3-astra", "--image", "a.jpg", "--prompt", "fabric?",
+          "--reasoning-effort", "high"],
+         "GPTAstraUnderstandAdapter", "understand", ["'reasoning_effort': 'high'", "'model': 'gpt-6.3-astra'"]),
+        (["understand", "--model", "claude-opus-5-6", "--image", "a.jpg", "--prompt", "fabric?",
+          "--effort", "max"],
+         "ClaudeUnderstandAdapter", "understand", ["'effort': 'max'", "'model': 'claude-opus-5-6'"]),
         (["understand", "--model", "claude-haiku-5-5", "--image", "a.jpg", "--prompt", "fabric?",
           "--effort", "low", "--no-thinking"],
          "ClaudeUnderstandAdapter", "understand", ["'effort': 'low'", "'thinking': False", "'model': 'claude-haiku-5-5'"]),
@@ -2333,7 +2339,10 @@ def check_haiku_and_relight_adapters():
     except ValueError:
         pass
     else:
-        raise AssertionError("only claude-haiku-5-5 is registered")
+        raise AssertionError("unknown claude model must be rejected")
+
+    opus = ClaudeUnderstandAdapter(api_key="test", model="claude-opus-5-6")
+    assert opus.model == "claude-opus-5-6"
 
     fal = FalH3MaxAdapter(api_key="test")
     with mock.patch.object(fal, "_run_endpoint", return_value=b"mp4") as run:
@@ -2557,6 +2566,47 @@ def check_nano_banana_3_glm_54_fal_recast():
     assert captured["extra_body"]["thinking"]["clear_thinking"] is False
 
     print("\u2713 nano-banana-3 (8K), glm-5.4, fal-recast-pro dry-run and adapter validation")
+
+
+def check_gpt_astra_and_claude_opus_adapters():
+    from unittest import mock
+
+    from tryon.api.claude import ClaudeUnderstandAdapter
+    from tryon.api.openAI import GPTAstraUnderstandAdapter
+
+    astra = GPTAstraUnderstandAdapter(api_key="test")
+    response = mock.Mock()
+    response.output_text = "linen blazer"
+    response.output = []
+    response.model = "gpt-6.3-astra"
+    response.usage = None
+    with mock.patch.object(astra.client.responses, "create", return_value=response) as create:
+        out = astra.understand(
+            image="https://example.com/a.png",
+            prompt="describe",
+            reasoning_effort="medium",
+        )
+    assert out["text"] == "linen blazer"
+    kwargs = create.call_args.kwargs
+    assert kwargs["model"] == "gpt-6.3-astra"
+    assert kwargs["reasoning"] == {"effort": "medium"}
+    content = kwargs["input"][0]["content"]
+    assert content[0]["type"] == "input_image" and content[0]["image_url"] == "https://example.com/a.png"
+    try:
+        astra.understand(prompt="x", persistent_reasoning=True, reasoning_effort="low")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("persistent + effort must be rejected")
+
+    opus = ClaudeUnderstandAdapter(api_key="test", model="claude-opus-5-6")
+    block = mock.Mock(type="text", text="silk evening gown")
+    message = mock.Mock(content=[block], model="claude-opus-5-6", stop_reason="end_turn", usage=None)
+    with mock.patch.object(opus.client.messages, "create", return_value=message) as create:
+        out = opus.understand(image="https://example.com/garment.png", prompt="describe", effort="high")
+    assert out["text"] == "silk evening gown"
+    assert create.call_args.kwargs["model"] == "claude-opus-5-6"
+    print("\u2713 gpt-6.3-astra / claude-opus-5-6 adapter shapes")
 
 
 def check_gemini_38_understand_and_tts():
@@ -3660,6 +3710,7 @@ if __name__ == "__main__":
     check_decision_helpers_and_adapters()
     check_embeddings_packaging_and_adapters()
     check_haiku_and_relight_adapters()
+    check_gpt_astra_and_claude_opus_adapters()
     check_video_wave_dry_runs()
     check_veo_seedance_validation()
     check_registry_has_no_flag_collisions()

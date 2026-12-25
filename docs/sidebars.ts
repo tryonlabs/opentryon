@@ -75,6 +75,7 @@ const sidebars: SidebarsConfig = {
         'api-reference/flux3-max',
         'api-reference/nano-banana',
         'api-reference/gpt-image',
+        'api-reference/gpt-astra',
         'api-reference/veo',
         'api-reference/sora-video',
         'api-reference/gemini-omni',

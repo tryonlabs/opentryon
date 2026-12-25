@@ -2995,6 +2995,105 @@ _UNDERSTAND = {
             Arg(("--device",), "device", target="init", choices=["cuda", "cpu"], help="Device (default cuda if available)"),
         ],
     ),
+    "gpt-6.3-astra": ModelSpec(
+        id="gpt-6.3-astra",
+        label="GPT-6.3 Astra (OpenAI flagship multimodal understanding)",
+        import_path="tryon.api.openAI",
+        class_name="GPTAstraUnderstandAdapter",
+        method="understand",
+        output_kind="text",
+        env_hint="OPENAI_API_KEY",
+        notes=(
+            "OpenAI GPT-6.3 Astra via the Responses API. Text + image + audio + video in, text out; "
+            "~1.05M context, 128K max output. --reasoning-effort low|medium|high|xhigh|max; "
+            "--persistent-reasoning for 24h persistent reasoning (omit effort when set). "
+            "Audio must be local paths or bytes (no remote audio URLs). Video is uploaded to the Files API. "
+            "Same OPENAI_API_KEY as gpt-image / Sora."
+        ),
+        args=[
+            Arg(
+                ("--openai-model",),
+                "openai_model",
+                target="init",
+                call_name="model",
+                default="gpt-6.3-astra",
+                choices=["gpt-6.3-astra"],
+                help="OpenAI understand model id",
+            ),
+            Arg(("--image", "-i"), "image", nargs="+", help="Image(s) to understand (path or URL)"),
+            Arg(("--video",), "video", help="Video to understand (path or URL; uploaded server-side)"),
+            Arg(("--audio",), "audio", nargs="+", help="Audio clip(s) (local path; remote URLs not supported)"),
+            Arg(("--prompt", "-p"), "prompt", help="Question or instruction for the model"),
+            Arg(("--system",), "system", help="Optional system instructions"),
+            Arg(
+                ("--reasoning-effort",),
+                "reasoning_effort",
+                choices=["low", "medium", "high", "xhigh", "max"],
+                help="Reasoning depth (omit when --persistent-reasoning)",
+            ),
+            Arg(
+                ("--persistent-reasoning",),
+                "persistent_reasoning",
+                action="store_true",
+                help="Enable 24h persistent reasoning (do not set --reasoning-effort)",
+            ),
+            Arg(
+                ("--max-output-tokens",),
+                "max_output_tokens",
+                type=int,
+                default=4096,
+                help="Max output tokens (up to 131072)",
+            ),
+        ],
+    ),
+    "claude-opus-5-6": ModelSpec(
+        id="claude-opus-5-6",
+        label="Claude Opus 5.6 (Anthropic flagship multimodal understanding)",
+        import_path="tryon.api.claude",
+        class_name="ClaudeUnderstandAdapter",
+        method="understand",
+        output_kind="text",
+        env_hint="ANTHROPIC_API_KEY",
+        notes=(
+            "First-party Anthropic Messages API (GA 2026-12-21). Text + image in, text out; no video. "
+            "1M context, 128K max output. Adaptive thinking on by default; --effort controls depth and "
+            "--no-thinking disables it (not allowed at xhigh/max). For fast/cheap QC use claude-haiku-5-5."
+        ),
+        args=[
+            Arg(
+                ("--claude-model",),
+                "claude_model",
+                target="init",
+                call_name="model",
+                default="claude-opus-5-6",
+                choices=["claude-opus-5-6"],
+                help="Claude model id",
+            ),
+            Arg(("--image", "-i"), "image", help="Optional image to understand (path or URL)"),
+            Arg(("--prompt", "-p"), "prompt", help="Question/instruction for the model"),
+            Arg(("--system",), "system", help="Optional system prompt"),
+            Arg(
+                ("--effort",),
+                "effort",
+                choices=["low", "medium", "high", "xhigh", "max"],
+                help="Effort level (API default medium)",
+            ),
+            Arg(
+                ("--no-thinking",),
+                "thinking",
+                action="store_false",
+                default=True,
+                help="Disable thinking (only valid at high effort or below)",
+            ),
+            Arg(
+                ("--max-tokens",),
+                "max_tokens",
+                type=int,
+                default=4096,
+                help="Max output tokens (includes thinking)",
+            ),
+        ],
+    ),
     "claude-haiku-5-5": ModelSpec(
         id="claude-haiku-5-5",
         label="Claude Haiku 5.5 (Anthropic multimodal understanding, fastest Claude)",
