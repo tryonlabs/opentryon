@@ -1,11 +1,10 @@
 """
 Anthropic Claude Multimodal Understanding API Adapter
 
-Text and image understanding via Anthropic's Messages API. Currently exposes
-Claude Haiku 5.5 (``claude-haiku-5-5``), the fastest/cheapest Claude tier built
-for high-volume, latency-sensitive work such as classification, extraction and
-routing (e.g. tagging garments, extracting care-label text, QC of try-on
-outputs). Images only -- the Messages API does not accept video.
+Text and image understanding via Anthropic's Messages API. Exposes Claude Opus
+5.6 (``claude-opus-5-6``, flagship reasoning) and Claude Haiku 5.5
+(``claude-haiku-5-5``, fastest/cheapest tier for classification, extraction and
+routing). Images only -- the Messages API does not accept video.
 
 Reference: https://platform.claude.com/docs/en/models/haiku-5-5/overview
 """

@@ -843,19 +843,34 @@ print(out["scores"])  # cosine similarity per image; out["embeddings"] is an L2-
 
 See [Gemini Embedding 2](gemini-embedding-2) for details.
 
+### `GPTAstraUnderstandAdapter`
+
+Adapter for OpenAI **GPT-6.3 Astra** (`gpt-6.3-astra`) — flagship Responses API multimodal understanding (image, audio, video).
+
+```python
+from tryon.api.openAI import GPTAstraUnderstandAdapter
+
+result = GPTAstraUnderstandAdapter().understand(
+    video="runway.mp4", prompt="Summarise the palette.", reasoning_effort="high",
+)
+print(result["text"])
+```
+
+See [GPT-6.3 Astra](gpt-astra) for details.
+
 ### `ClaudeUnderstandAdapter`
 
-Adapter for Anthropic's **Claude Haiku 5.5** (`claude-haiku-5-5`) — fast, low-cost text and image understanding (no video).
+Adapter for Anthropic **Claude Opus 5.6** (`claude-opus-5-6`) and **Claude Haiku 5.5** (`claude-haiku-5-5`) — text and image understanding (no video).
 
 ```python
 from tryon.api.claude import ClaudeUnderstandAdapter
 
-adapter = ClaudeUnderstandAdapter()  # reads ANTHROPIC_API_KEY
-result = adapter.understand("garment.jpg", prompt="List fabric, colour and fit.", effort="low", thinking=False)
+adapter = ClaudeUnderstandAdapter(model="claude-opus-5-6")  # reads ANTHROPIC_API_KEY
+result = adapter.understand("garment.jpg", prompt="List fabric, colour and fit.", effort="high")
 print(result["text"])
 ```
 
-See [Claude Haiku 5.5](claude) for details.
+See [Claude Opus & Haiku](claude) for details.
 
 ### `JevAdapter`
 

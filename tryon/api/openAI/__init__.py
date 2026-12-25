@@ -11,6 +11,10 @@ Image Generation:
   with support for text-to-image, image-to-image edits, masks, background
   control, quality settings, and multiple output images.
 
+Multimodal understanding:
+- GPT-6.3 Astra (gpt-6.3-astra): text, image, audio, and video in → text out via
+  the Responses API (same OPENAI_API_KEY as GPT Image).
+
 Video Generation:
 - Sora 2 (sora-2): Fast, high-quality video generation
 - Sora 2 Pro (sora-2-pro): Enhanced quality with superior temporal consistency
@@ -24,10 +28,12 @@ References:
 - Video: https://platform.openai.com/docs/guides/video-generation
 """
 
+from .astra_adapter import GPTAstraUnderstandAdapter
 from .image_adapter import GPTImageAdapter
 from .video_adapter import SoraVideoAdapter
 
 __all__ = [
-    'GPTImageAdapter',
-    'SoraVideoAdapter',
+    "GPTAstraUnderstandAdapter",
+    "GPTImageAdapter",
+    "SoraVideoAdapter",
 ]

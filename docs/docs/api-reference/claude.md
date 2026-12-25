@@ -1,7 +1,7 @@
 ---
 sidebar_position: 28
-title: Claude Haiku 5.5 Understanding
-description: Image and text understanding with Anthropic's Claude Haiku 5.5 via the opentryon ClaudeUnderstandAdapter.
+title: Claude Opus 5.6 & Haiku 5.5 Understanding
+description: Image and text understanding with Anthropic Claude via the opentryon ClaudeUnderstandAdapter.
 keywords:
   - Claude Haiku 5.5
   - claude-haiku-5-5
@@ -11,11 +11,32 @@ keywords:
   - extraction
 ---
 
-# Claude Haiku 5.5 Understanding
+# Claude understanding (Opus 5.6 & Haiku 5.5)
 
-[Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) (`claude-haiku-5-5`, released 7 Oct 2026) is Anthropic's fastest and cheapest tier, built for high-volume, latency-sensitive work such as classification, extraction and routing. OpenTryOn exposes it through the `understand` service with `ClaudeUnderstandAdapter` (first-party Messages API, `anthropic` SDK).
+OpenTryOn exposes Anthropic **Claude Opus 5.6** and **Claude Haiku 5.5** through the `understand` service with `ClaudeUnderstandAdapter` (first-party Messages API, `anthropic` SDK). Both accept text and images; neither accepts video on the Messages API.
 
-Good fits in fashion pipelines: tagging garment attributes, reading care labels and size tags, writing alt-text and product copy, and cheap QC passes over generated try-on images.
+## Claude Opus 5.6 (`claude-opus-5-6`)
+
+[Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (GA 21 Dec 2026) is Anthropic's flagship for hard reasoning, long context, and detailed visual analysis (complex garment construction, multi-image comparison, nuanced copy).
+
+| Property | Value |
+|---|---|
+| Model id | `claude-opus-5-6` |
+| Input / output | Text and images in, text out |
+| Context / max output | 1M tokens / 128K tokens |
+
+```bash
+opentryon understand --model claude-opus-5-6 \
+  --image garment.jpg --prompt "Explain construction and fabric drape." --effort high
+```
+
+MCP tool: `understand_claude_opus_5_6`. Planner: `claude opus 5.6` / `opus 5.6` / `claude opus`.
+
+## Claude Haiku 5.5 (`claude-haiku-5-5`)
+
+[Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) (released 7 Oct 2026) is the fastest and cheapest tier, built for high-volume, latency-sensitive work such as classification, extraction and routing.
+
+Good fits: tagging garment attributes, reading care labels and size tags, writing alt-text and product copy, and cheap QC passes over generated try-on images.
 
 | Property | Value |
 |---|---|

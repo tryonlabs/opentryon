@@ -55,6 +55,7 @@ _LAZY_ATTRS = {
     "LumaAIVideoAdapter": ".lumaAI.luma_video_adapter",
     "LumaRay32Adapter": ".lumaAI.ray32_adapter",
     "GPTImageAdapter": ".openAI.image_adapter",
+    "GPTAstraUnderstandAdapter": ".openAI.astra_adapter",
     "SoraVideoAdapter": ".openAI.video_adapter",
     "VeoAdapter": ".veo",
     "GeminiOmniAdapter": ".omni",
